@@ -1,5 +1,7 @@
 # Qurm Watch
 
+[Open the live app](https://qurm-watch.onrender.com/) · [Public check-in walkthrough](https://qurm-watch.onrender.com/demo/) · [Screenshot walkthrough](docs/demo.md)
+
 Team CyberSound’s Tatweer Check-in 2 prototype for Track 1 — Environment. One report connects a shoreline observation at Al Mirfa Lagoon to a mapped field visit and a caretaker’s verification.
 
 ## Run locally

@@ -4,7 +4,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const base=process.env.TEST_URL || 'http://127.0.0.1:4173'
 async function run(){
-  const browser=await chromium.launch()
+  const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL})
   try {
     const context=await browser.newContext({viewport:{width:1280,height:900}})
     const p=await context.newPage()
