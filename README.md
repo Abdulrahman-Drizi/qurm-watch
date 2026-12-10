@@ -51,13 +51,5 @@ npm ci
 npm run dev
 ```
 
-## Team CyberSound
-
-- Abdulrahman Ahmad Drizi — Team Leader
-- Clark Kevin Montemayor
-- Muhammad Faraj Ameer
-- Faheem Abdul Azees
-
----
 
 **Built for Al Dhafra. Designed for a cleaner future.**
