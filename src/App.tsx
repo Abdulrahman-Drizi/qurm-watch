@@ -148,17 +148,6 @@ export function App() {
         </nav>
 
         <div className="topbar__actions">
-          <span
-            className={`mode-indicator ${aiMode === 'live' ? 'is-live' : 'is-demo'}`}
-            title={
-              aiMode === 'live'
-                ? 'Backend vision API configured'
-                : 'Using clearly labeled Demo Mode sample detections'
-            }
-          >
-            {aiMode === 'live' ? t.liveMode : t.demoMode}
-          </span>
-
           <select
             className="role-select"
             aria-label="Active prototype role"
@@ -172,7 +161,7 @@ export function App() {
           >
             {ROLES.map((r) => (
               <option key={r} value={r}>
-                Role: {t.roles[r]}
+                {t.roles[r]}
               </option>
             ))}
           </select>
@@ -182,15 +171,7 @@ export function App() {
             className="lang-btn"
             onClick={() => setLang((l) => (l === 'en' ? 'ar' : 'en'))}
           >
-            {lang === 'en' ? 'العربية' : 'EN'}
-          </button>
-
-          <button
-            type="button"
-            className="btn-sample"
-            onClick={() => setShowWalkthrough((v) => !v)}
-          >
-            {t.trySampleCase}
+            {lang === 'en' ? 'AR' : 'EN'}
           </button>
         </div>
       </header>
@@ -207,17 +188,8 @@ export function App() {
 
         {tab === 'overview' && (
           <div className="overview-layout">
-            <section className="hero-split">
-              <div className="panel-card hero-copy">
-                <span className="pill-badge pill-green">
-                  Al Mirfa Lagoon · Mangrove Protection
-                </span>
-                <h1>Spot mangrove trash, send a crew, and prove it’s gone.</h1>
-                <p className="hero-lead">
-                  A simple 3-step tool for visitors, caretakers, and cleanup crews to keep Al Mirfa’s
-                  mangroves clean.
-                </p>
-
+            <div className="panel-card" style={{ padding: 14 }}>
+              <div className="section-label-row" style={{ marginBottom: 10 }}>
                 <div className="btn-row">
                   <button
                     type="button"
@@ -229,67 +201,27 @@ export function App() {
                   <button
                     type="button"
                     className="btn-secondary"
-                    onClick={() => setTab('map')}
+                    onClick={() => setShowWalkthrough((v) => !v)}
                   >
-                    Open Map
-                  </button>
-                  <button
-                    type="button"
-                    className="btn-secondary"
-                    onClick={() => setShowWalkthrough(true)}
-                  >
-                    ▶ Try 2-Min Demo
+                    Demo Guide
                   </button>
                 </div>
-
-                <div className="overview-kpis">
-                  <div>
-                    <strong>{reports.length}</strong>
-                    <span>Total Reports</span>
-                  </div>
-                  <div>
-                    <strong>{activeCount}</strong>
-                    <span>Needs Cleanup</span>
-                  </div>
-                  <div>
-                    <strong>{verifiedCount}</strong>
-                    <span>Verified Clean</span>
-                  </div>
+                <div className="btn-row" style={{ fontSize: '0.85rem', color: 'var(--muted)' }}>
+                  <span><strong>{reports.length}</strong> Reports</span>
+                  <span>·</span>
+                  <span><strong>{activeCount}</strong> Active</span>
+                  <span>·</span>
+                  <span><strong>{verifiedCount}</strong> Verified</span>
                 </div>
               </div>
-
-              <div className="panel-card hero-map-card">
-                <div className="hero-map-header">
-                  <strong>{t.alMirfa}</strong>
-                  <span className="mono-chip">24.1018° N, 53.4888° E</span>
-                </div>
-                <div style={{ height: 390, borderRadius: 12, overflow: 'hidden' }}>
-                  <LagoonMap
-                    reports={reports}
-                    selectedId={selectedReportId}
-                    onSelectReport={(r) => setSelectedReportId(r.id)}
-                  />
-                </div>
+              <div style={{ height: 'calc(100vh - 190px)', minHeight: 420, borderRadius: 12, overflow: 'hidden' }}>
+                <LagoonMap
+                  reports={reports}
+                  selectedId={selectedReportId}
+                  onSelectReport={(r) => setSelectedReportId(r.id)}
+                />
               </div>
-            </section>
-
-            <section className="panel-card workflow-strip">
-              <h3>How Qurm Watch Works (3 Simple Steps)</h3>
-              <div className="workflow-nodes workflow-nodes--3">
-                <div className="workflow-node">
-                  <strong>1. Snap &amp; Pin</strong>
-                  <span>Take a photo of trash. AI highlights it and pins the exact spot on the map.</span>
-                </div>
-                <div className="workflow-node">
-                  <strong>2. Crew Cleans</strong>
-                  <span>Cleanup teams get the GPS location, safety notes, and priority level.</span>
-                </div>
-                <div className="workflow-node">
-                  <strong>3. Prove Removal</strong>
-                  <span>Crew uploads an after-photo, and caretakers verify the area is clean.</span>
-                </div>
-              </div>
-            </section>
+            </div>
           </div>
         )}
 
