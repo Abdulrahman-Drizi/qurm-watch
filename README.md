@@ -1,55 +1,31 @@
-# 🌿 Qurm Watch
+# Qurm Watch — AI-Powered Mangrove Protection
 
-**Protecting mangroves through smarter reporting and verified cleanups.**
+**From spotting pollution to proving its removal.**  
+*Tatweer Hackathon — Track 1: Environment · Team CyberSound*
 
-Tatweer Hackathon 2026 | Track 1 — Environment | Team CyberSound
+## The Problem
+Mangrove roots in Al Mirfa Lagoon (Al Dhafra) trap plastic waste, abandoned fishing nets, and synthetic ropes. Without precise geolocation, priority triage, and before-and-after verification, cleanup crews waste time searching for debris and authorities lack reliable proof that reported pollution was actually removed.
 
-## About
+## The Solution
+Qurm Watch is a map-first environmental intelligence platform implementing a closed-loop workflow:
 
-Qurm Watch is an environmental reporting platform designed to protect the mangroves of Al Mirfa Lagoon in Al Dhafra.
+**Detect → Locate → Prioritize → Assign → Clean → Verify → Monitor**
 
-It connects visitors, cleanup crews and environmental caretakers, transforming pollution reports into actionable cleanup tasks with precise locations, photographic evidence and before-and-after verification.
+- **Interactive Environmental Map:** Leaflet satellite & street map of Al Mirfa Lagoon with mangrove habitat boundaries, recurring hotspot overlays, severity markers, and status filters.
+- **AI-Powered Debris Detection:** Distinguishes suspected waste (fishing nets, ropes, plastic bottles/bags, metal) from natural mangrove prop roots, with human-in-the-loop correction.
+- **Intelligent Priority System:** Scores entanglement risk, proximity to roots, severity, and time open, with caretaker override.
+- **Caretaker Dashboard & Cleanup Crew Field Mode:** Role-switched coordination, GPS navigation, habitat safety advisories, and post-cleanup photo uploads.
+- **Before-and-After AI Verification:** Side-by-side comparison assessing whether debris appears removed, partially removed, or still visible; caretaker makes final sign-off.
+- **Optional Drone Survey Mode:** Multi-frame aerial scan with explicit GPS offset safeguard (operators confirm ground pins on the map).
+- **Environmental Insights:** Real-time metrics computed directly from stored case records.
 
-## 🚀 Live Demo
+## Demo & Live AI Modes
+- **Demo Mode:** Works out of the box with clearly labeled sample detections and a 2-minute **Try a Sample Case** walkthrough—no API key required.
+- **Live Vision AI Mode:** When `OPENAI_API_KEY` is set on the backend (`server.mjs`), `/api/analyze` and `/api/verify` call the vision model server-side without exposing keys to the browser.
 
-**Live Application | Check-in 2 Walkthrough | Screenshots**
-
-Try our interactive prototype in under two minutes. No registration or AI API key required.
-
-## Key Features
-
-- **Debris Reporting:** Capture photographs and mark affected locations.
-- **Visual Highlighting:** Identify debris within reported images.
-- **Cleanup Coordination:** Provide crews with location and viewpoint instructions.
-- **Cleanup Verification:** Compare before-and-after photographs.
-- **Progress Tracking:** Follow reports from discovery to resolution.
-
-## How It Works
-
-**Report → Review → Assign → Clean → Verify**
-
-A visitor reports debris, a caretaker assigns the cleanup, and a crew submits follow-up evidence for verification.
-
-## Future Development
-
-- AI-powered debris detection and highlighting.
-- Locally hosted computer vision models.
-- Multi-user reporting and coordination.
-- Optional drone-assisted environmental monitoring.
-- Real-world field testing at Al Mirfa Lagoon.
-
-The current prototype demonstrates the complete reporting workflow using manual and prepared visual highlights. Automated AI detection and field validation are planned.
-
-## Technology Stack
-
-React · TypeScript · Vite · Leaflet · OpenStreetMap · IndexedDB
-
-### Run Locally
-
+## Run Locally
 ```bash
 npm ci
-npm run dev
+npm run build
+npm start   # Serves dist/ and /api/* on http://127.0.0.1:8787
 ```
-
-
-**Built for Al Dhafra. Designed for a cleaner future.**
