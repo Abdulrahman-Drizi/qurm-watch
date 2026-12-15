@@ -20,12 +20,12 @@ export const TRANSLATIONS: Record<
     tagline: 'Detect. Protect. Verify.',
     hackathonBadge: 'Al Mirfa Lagoon · Al Dhafra',
     nav: {
-      overview: 'Overview',
-      map: 'Live Map',
-      report: 'Report Pollution',
-      operations: 'Cleanup Operations',
-      drone: 'Drone Surveys',
-      insights: 'Environmental Insights',
+      overview: 'Home',
+      map: 'Map',
+      report: 'Report',
+      operations: 'Cleanups',
+      drone: 'Drone',
+      insights: 'Insights',
     },
     roles: {
       visitor: 'Visitor',

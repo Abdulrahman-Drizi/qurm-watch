@@ -26,7 +26,7 @@ import {
   WasteCategory,
 } from './types';
 
-const NAV_TABS: NavTab[] = ['overview', 'map', 'report', 'operations', 'drone', 'insights'];
+const NAV_TABS: NavTab[] = ['overview', 'map', 'report', 'operations', 'insights'];
 const ROLES: Role[] = ['visitor', 'caretaker', 'crew', 'authority'];
 
 export function App() {
@@ -210,13 +210,12 @@ export function App() {
             <section className="hero-split">
               <div className="panel-card hero-copy">
                 <span className="pill-badge pill-green">
-                  Tatweer Hackathon · Track 1: Environment · Team CyberSound
+                  Al Mirfa Lagoon · Mangrove Protection
                 </span>
-                <h1>From spotting mangrove pollution to proving its removal.</h1>
+                <h1>Spot mangrove trash, send a crew, and prove it’s gone.</h1>
                 <p className="hero-lead">
-                  Qurm Watch protects Al Mirfa Lagoon’s mangrove ecosystem by connecting visitors,
-                  environmental caretakers, and cleanup crews through AI-assisted debris detection,
-                  prioritized dispatch, and before-and-after verification.
+                  A simple 3-step tool for visitors, caretakers, and cleanup crews to keep Al Mirfa’s
+                  mangroves clean.
                 </p>
 
                 <div className="btn-row">
@@ -225,36 +224,36 @@ export function App() {
                     className="btn-primary"
                     onClick={() => setTab('report')}
                   >
-                    + {t.reportCta}
-                  </button>
-                  <button
-                    type="button"
-                    className="btn-secondary"
-                    onClick={() => setShowWalkthrough(true)}
-                  >
-                    ▶ {t.trySampleCase}
+                    + Report Trash
                   </button>
                   <button
                     type="button"
                     className="btn-secondary"
                     onClick={() => setTab('map')}
                   >
-                    Open Full Live Map
+                    Open Map
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-secondary"
+                    onClick={() => setShowWalkthrough(true)}
+                  >
+                    ▶ Try 2-Min Demo
                   </button>
                 </div>
 
                 <div className="overview-kpis">
                   <div>
                     <strong>{reports.length}</strong>
-                    <span>Tracked Cases</span>
+                    <span>Total Reports</span>
                   </div>
                   <div>
                     <strong>{activeCount}</strong>
-                    <span>Active Operations</span>
+                    <span>Needs Cleanup</span>
                   </div>
                   <div>
                     <strong>{verifiedCount}</strong>
-                    <span>Verified Cleanups</span>
+                    <span>Verified Clean</span>
                   </div>
                 </div>
               </div>
@@ -275,22 +274,20 @@ export function App() {
             </section>
 
             <section className="panel-card workflow-strip">
-              <h3>Closed-Loop Mangrove Protection Workflow</h3>
-              <div className="workflow-nodes">
-                {[
-                  ['1. Detect', 'AI spots debris & excludes roots'],
-                  ['2. Locate', 'GPS pin + duplicate check'],
-                  ['3. Prioritize', 'Score entanglement & habitat risk'],
-                  ['4. Assign', 'Caretaker dispatches crew'],
-                  ['5. Clean', 'Crew follows safety & access notes'],
-                  ['6. Verify', 'Before/after AI + caretaker sign-off'],
-                  ['7. Monitor', 'Live hotspot & response intelligence'],
-                ].map(([head, sub]) => (
-                  <div key={head} className="workflow-node">
-                    <strong>{head}</strong>
-                    <span>{sub}</span>
-                  </div>
-                ))}
+              <h3>How Qurm Watch Works (3 Simple Steps)</h3>
+              <div className="workflow-nodes workflow-nodes--3">
+                <div className="workflow-node">
+                  <strong>1. Snap &amp; Pin</strong>
+                  <span>Take a photo of trash. AI highlights it and pins the exact spot on the map.</span>
+                </div>
+                <div className="workflow-node">
+                  <strong>2. Crew Cleans</strong>
+                  <span>Cleanup teams get the GPS location, safety notes, and priority level.</span>
+                </div>
+                <div className="workflow-node">
+                  <strong>3. Prove Removal</strong>
+                  <span>Crew uploads an after-photo, and caretakers verify the area is clean.</span>
+                </div>
               </div>
             </section>
           </div>

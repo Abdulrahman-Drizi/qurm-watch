@@ -367,6 +367,10 @@ textarea {
   gap: 10px;
 }
 
+.workflow-nodes--3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
 .workflow-node {
   background: var(--surface-alt);
   border: 1px solid var(--border);
