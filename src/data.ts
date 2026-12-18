@@ -81,7 +81,7 @@ export function calculatePriorityScore(params: {
   }
   if (params.entanglementRisk) {
     score += 10;
-    reasons.push('Active root/fauna entanglement detected');
+    reasons.push('Potential entanglement risk for roots and wildlife');
   }
   if ((params.hoursOpen ?? 0) > 24) {
     score += 8;

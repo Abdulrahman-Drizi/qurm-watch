@@ -19,6 +19,7 @@ async function run(){
       await click('Report debris');
       await page.locator('.sample-preset-btn').first().click();
       await page.getByText('Prepared sample, not AI output',{exact:true}).waitFor();
+      await page.getByText(/Potential entanglement risk for roots and wildlife/).waitFor();
       await click('Live cases');
       await click('Report');
       await page.locator('input[type=file]').setInputFiles(path.resolve('public/images/before.jpg'));
@@ -51,9 +52,13 @@ async function run(){
       await click('Approve & Assign');
       await click('Cleanup Crew Field Mode');
       const card=page.locator('.crew-card').filter({hasText:title});
+      assert.equal(await card.locator('input[type=file]').count(),0);
       await card.getByRole('button',{name:'Start Cleanup'}).click();
       await card.locator('input[type=file]').setInputFiles(path.resolve('public/images/after.jpg'));
       await card.getByText('Awaiting Verification',{exact:true}).waitFor();
+      assert.equal(await card.getByRole('button',{name:'Start Cleanup'}).count(),0);
+      assert.equal(await card.getByRole('button',{name:'Flag Inaccessible'}).count(),0);
+      assert.equal(await card.locator('input[type=file]').count(),0);
       await click('Caretaker Dashboard');
       await queue.click();
       await page.getByText('Review both photos and decide whether the debris was removed.').waitFor();
@@ -61,6 +66,8 @@ async function run(){
       await page.screenshot({path:'docs/screenshots/journey-'+width+'.png'});
       await page.getByRole('button',{name:/Verify Removal/}).click();
       await queue.getByText('Verified',{exact:true}).waitFor();
+      for(const name of ['Approve & Assign','Assign crew','Approve Only','Mark Duplicate','Reject Report'])
+        assert.equal(await button(name).count(),0);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'cleanups width '+width);
       await page.reload({waitUntil:'domcontentloaded'});
       await click('Cleanups');

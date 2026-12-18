@@ -58,6 +58,10 @@ export const OperationsView: React.FC<OperationsViewProps> = ({
     [reports, selectedId]
   );
 
+  const needsReview = selected?.status === 'Reported' || selected?.status === 'Under Review';
+  const canAssign = needsReview || selected?.status === 'Approved' ||
+    selected?.status === 'Reopened' || selected?.status === 'Inaccessible';
+
   const stats = useMemo(() => {
     const incoming = reports.filter((r) =>
       ['Reported', 'Under Review', 'Reopened'].includes(r.status)
@@ -276,152 +280,157 @@ export const OperationsView: React.FC<OperationsViewProps> = ({
                 </div>
               )}
 
-              <div className="ops-controls-grid">
-                <label>
-                  <span>Review waste category</span>
-                  <select
-                    value={selected.category}
-                    onChange={(e) => {
-                      const cat = e.target.value as WasteCategory;
-                      const next = appendTimeline(
-                        selected,
-                        selected.status,
-                        'Environmental Caretaker',
-                        'caretaker',
-                        `Corrected waste classification to ${cat}.`,
-                        { category: cat, aiCorrected: true }
-                      );
-                      onUpdateReport(next, {
-                        category: cat,
-                        aiCorrected: true,
-                        priorityScore: next.priorityScore,
-                        timeline: next.timeline,
-                      });
-                    }}
-                  >
-                    {CATEGORIES.map((c) => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                <label>
-                  <span>Override Priority Severity</span>
-                  <select
-                    value={selected.priorityOverride || selected.severity}
-                    onChange={(e) => {
-                      const sev = e.target.value as Severity;
-                      const next = appendTimeline(
-                        selected,
-                        selected.status,
-                        'Environmental Caretaker',
-                        'caretaker',
-                        `Priority overridden to ${sev}.`,
-                        { priorityOverride: sev }
-                      );
-                      onUpdateReport(next, {
-                        priorityOverride: sev,
-                        priorityScore: next.priorityScore,
-                        timeline: next.timeline,
-                      });
-                    }}
-                  >
-                    {SEVERITIES.map((s) => (
-                      <option key={s} value={s}>
-                        {s}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                <label>
-                  <span>Assign Cleanup Crew</span>
-                  <div className="inline-assign">
-                    <select value={crewPick} onChange={(e) => setCrewPick(e.target.value)}>
-                      {CLEANUP_CREWS.map((crew) => (
-                        <option key={crew} value={crew}>
-                          {crew}
-                        </option>
-                      ))}
-                    </select>
-                    <button
-                      type="button"
-                      className="btn-primary"
-                      onClick={() => {
+              {canAssign && (
+                <div className="ops-controls-grid">
+                  <label>
+                    <span>Review waste category</span>
+                    <select
+                      value={selected.category}
+                      onChange={(e) => {
+                        const cat = e.target.value as WasteCategory;
                         const next = appendTimeline(
                           selected,
-                          'Assigned',
+                          selected.status,
                           'Environmental Caretaker',
                           'caretaker',
-                          `Approved and assigned to ${crewPick}.`,
-                          { assignedCrew: crewPick }
+                          `Corrected waste classification to ${cat}.`,
+                          { category: cat, aiCorrected: true }
                         );
                         onUpdateReport(next, {
-                          status: 'Assigned',
-                          assignedCrew: crewPick,
+                          category: cat,
+                          aiCorrected: true,
+                          priorityScore: next.priorityScore,
                           timeline: next.timeline,
-                          updatedAt: next.updatedAt,
                         });
                       }}
                     >
-                      Approve &amp; Assign
-                    </button>
-                  </div>
-                </label>
-              </div>
+                      {CATEGORIES.map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
 
-              <div className="btn-row" style={{ marginTop: 12 }}>
-                <button
-                  type="button"
-                  className="btn-secondary"
-                  onClick={() => {
-                    const next = appendTimeline(
-                      selected,
-                      'Approved',
-                      'Environmental Caretaker',
-                      'caretaker',
-                      'Report approved for cleanup dispatch.'
-                    );
-                    onUpdateReport(next, { status: 'Approved', timeline: next.timeline });
-                  }}
-                >
-                  Approve Only
-                </button>
-                <button
-                  type="button"
-                  className="btn-secondary"
-                  onClick={() => {
-                    const next = appendTimeline(
-                      selected,
-                      'Duplicate',
-                      'Environmental Caretaker',
-                      'caretaker',
-                      'Marked as duplicate of existing lagoon case.'
-                    );
-                    onUpdateReport(next, { status: 'Duplicate', timeline: next.timeline });
-                  }}
-                >
-                  Mark Duplicate
-                </button>
-                <button
-                  type="button"
-                  className="btn-danger-outline"
-                  onClick={() => {
-                    const next = appendTimeline(
-                      selected,
-                      'Rejected',
-                      'Environmental Caretaker',
-                      'caretaker',
-                      'Rejected (false positive / natural mangrove debris).'
-                    );
-                    onUpdateReport(next, { status: 'Rejected', timeline: next.timeline });
-                  }}
-                >
-                  Reject Report
-                </button>
-              </div>
+                  <label>
+                    <span>Override Priority Severity</span>
+                    <select
+                      value={selected.priorityOverride || selected.severity}
+                      onChange={(e) => {
+                        const sev = e.target.value as Severity;
+                        const next = appendTimeline(
+                          selected,
+                          selected.status,
+                          'Environmental Caretaker',
+                          'caretaker',
+                          `Priority overridden to ${sev}.`,
+                          { priorityOverride: sev }
+                        );
+                        onUpdateReport(next, {
+                          priorityOverride: sev,
+                          priorityScore: next.priorityScore,
+                          timeline: next.timeline,
+                        });
+                      }}
+                    >
+                      {SEVERITIES.map((s) => (
+                        <option key={s} value={s}>
+                          {s}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+
+                  <label>
+                    <span>Assign Cleanup Crew</span>
+                    <div className="inline-assign">
+                      <select value={crewPick} onChange={(e) => setCrewPick(e.target.value)}>
+                        {CLEANUP_CREWS.map((crew) => (
+                          <option key={crew} value={crew}>
+                            {crew}
+                          </option>
+                        ))}
+                      </select>
+                      <button
+                        type="button"
+                        className="btn-primary"
+                        onClick={() => {
+                          const next = appendTimeline(
+                            selected,
+                            'Assigned',
+                            'Environmental Caretaker',
+                            'caretaker',
+                            `Approved and assigned to ${crewPick}.`,
+                            { assignedCrew: crewPick }
+                          );
+                          onUpdateReport(next, {
+                            status: 'Assigned',
+                            assignedCrew: crewPick,
+                            timeline: next.timeline,
+                            updatedAt: next.updatedAt,
+                          });
+                        }}
+                      >
+                        {needsReview ? 'Approve & Assign' : 'Assign crew'}
+                      </button>
+                    </div>
+                  </label>
+                </div>
+
+              )}
+
+              {needsReview && (
+                <div className="btn-row" style={{ marginTop: 12 }}>
+                  <button
+                    type="button"
+                    className="btn-secondary"
+                    onClick={() => {
+                      const next = appendTimeline(
+                        selected,
+                        'Approved',
+                        'Environmental Caretaker',
+                        'caretaker',
+                        'Report approved for cleanup dispatch.'
+                      );
+                      onUpdateReport(next, { status: 'Approved', timeline: next.timeline });
+                    }}
+                  >
+                    Approve Only
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-secondary"
+                    onClick={() => {
+                      const next = appendTimeline(
+                        selected,
+                        'Duplicate',
+                        'Environmental Caretaker',
+                        'caretaker',
+                        'Marked as duplicate of existing lagoon case.'
+                      );
+                      onUpdateReport(next, { status: 'Duplicate', timeline: next.timeline });
+                    }}
+                  >
+                    Mark Duplicate
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-danger-outline"
+                    onClick={() => {
+                      const next = appendTimeline(
+                        selected,
+                        'Rejected',
+                        'Environmental Caretaker',
+                        'caretaker',
+                        'Rejected (false positive / natural mangrove debris).'
+                      );
+                      onUpdateReport(next, { status: 'Rejected', timeline: next.timeline });
+                    }}
+                  >
+                    Reject Report
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -465,7 +474,7 @@ export const OperationsView: React.FC<OperationsViewProps> = ({
                     Navigate ↗
                   </a>
 
-                  {r.status !== 'In Progress' && r.status !== 'Verified' && (
+                  {r.status === 'Assigned' && (
                     <button
                       type="button"
                       className="btn-secondary"
@@ -484,7 +493,7 @@ export const OperationsView: React.FC<OperationsViewProps> = ({
                     </button>
                   )}
 
-                  {r.status !== 'Verified' && (
+                  {r.status === 'In Progress' && (
                     <>
                       <label className="btn-primary upload-btn-label">
                         <input
@@ -502,6 +511,9 @@ export const OperationsView: React.FC<OperationsViewProps> = ({
                       >
                         Demo: Use Clean After Photo
                       </button>}
+                    </>
+                  )}
+                  {(r.status === 'Assigned' || r.status === 'In Progress') && (
                       <button
                         type="button"
                         className="btn-danger-outline"
@@ -521,7 +533,6 @@ export const OperationsView: React.FC<OperationsViewProps> = ({
                       >
                         Flag Inaccessible
                       </button>
-                    </>
                   )}
                 </div>
               </article>

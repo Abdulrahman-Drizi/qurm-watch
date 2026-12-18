@@ -34,7 +34,7 @@ const STEPS: Array<{
   {
     num: 3,
     title: 'Cleanup Crew: Upload After Photo',
-    desc: 'Switch to Cleanup Crew Field Mode and click "Demo: Use Clean After Photo" to submit the example for caretaker review.',
+    desc: 'In Cleanup Crew Field Mode, start cleanup on the assigned case, then click "Demo: Use Clean After Photo" to submit the example for caretaker review.',
     actionLabel: 'Open Crew Field Mode →',
     tab: 'operations',
     role: 'crew',
