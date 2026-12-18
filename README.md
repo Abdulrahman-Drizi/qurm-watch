@@ -1,93 +1,31 @@
-# 🌿 Qurm Watch
+# Qurm Watch — AI-Powered Mangrove Protection
 
-**From pollution reporting to verified environmental action.**
-
-Tatweer Hackathon 2026 · Track 1 — Environment · Team CyberSound
+**From spotting pollution to proving its removal.**  
+*Tatweer Hackathon — Track 1: Environment · Team CyberSound*
 
 ## The Problem
+Mangrove roots in Al Mirfa Lagoon (Al Dhafra) trap plastic waste, abandoned fishing nets, and synthetic ropes. Without precise geolocation, priority triage, and before-and-after verification, cleanup crews waste time searching for debris and authorities lack reliable proof that reported pollution was actually removed.
 
-At Al Mirfa Lagoon, litter and abandoned fishing gear can become trapped among mangrove roots. Difficult-to-access areas and imprecise location descriptions make debris harder to locate, remove, and monitor.
+## The Solution
+Qurm Watch is a map-first environmental intelligence platform implementing a closed-loop workflow:
 
-Reporting pollution is only the first step. Knowing whether it has actually been removed is equally important.
+**Detect → Locate → Prioritize → Assign → Clean → Verify → Monitor**
 
-## Our Solution
+- **Interactive Environmental Map:** Leaflet satellite & street map of Al Mirfa Lagoon with mangrove habitat boundaries, recurring hotspot overlays, severity markers, and status filters.
+- **AI-Powered Debris Detection:** Distinguishes suspected waste (fishing nets, ropes, plastic bottles/bags, metal) from natural mangrove prop roots, with human-in-the-loop correction.
+- **Intelligent Priority System:** Scores entanglement risk, proximity to roots, severity, and time open, with caretaker override.
+- **Caretaker Dashboard & Cleanup Crew Field Mode:** Role-switched coordination, GPS navigation, habitat safety advisories, and post-cleanup photo uploads.
+- **Before-and-After AI Verification:** Side-by-side comparison assessing whether debris appears removed, partially removed, or still visible; caretaker makes final sign-off.
+- **Optional Drone Survey Mode:** Multi-frame aerial scan with explicit GPS offset safeguard (operators confirm ground pins on the map).
+- **Environmental Insights:** Real-time metrics computed directly from stored case records.
 
-Qurm Watch connects visitors, environmental caretakers, and cleanup crews through a single platform that transforms debris reports into coordinated, traceable, and verifiable cleanup actions.
+## Demo & Live AI Modes
+- **Demo Mode:** Works out of the box with clearly labeled sample detections and a 2-minute **Try a Sample Case** walkthrough—no API key required.
+- **Live Vision AI Mode:** When `OPENAI_API_KEY` is set on the backend (`server.mjs`), `/api/analyze` and `/api/verify` call the vision model server-side without exposing keys to the browser.
 
-Unlike conventional reporting platforms, Qurm Watch closes the loop between discovering pollution and confirming its removal.
-
-## 🚀 Live Demo
-
-**Live Application | Check-in 2 Walkthrough | Screenshots**
-
-Explore the complete cleanup workflow in under two minutes using the interactive sample case.
-
-No registration, paid services, or AI API keys required.
-
-## What Works Today
-
-| Feature | Functionality |
-|---|---|
-| Debris Reporting | Submit photographs and precise map locations. |
-| Visual Highlighting | Highlight suspected debris within reported images. |
-| Caretaker Dashboard | Review reports and assign cleanup tasks. |
-| Cleanup Coordination | Guide crews using locations and photographic evidence. |
-| Cleanup Verification | Compare before-and-after photographs. |
-| Progress Tracking | Track cases from discovery to resolution. |
-
-## How It Works
-
-**Report → Review → Assign → Clean → Verify**
-
-1. **Visitor:** Reports debris using a photograph and map location.
-2. **Caretaker:** Reviews the evidence and assigns the cleanup.
-3. **Cleanup crew:** Locates the debris and submits follow-up evidence.
-4. **Caretaker:** Compares photographs and verifies the outcome.
-
-## User Testing & Lessons Learned
-
-Two real users tested our prototype, including a university student from Al Ain University.
-
-Testing highlighted opportunities to improve mobile navigation, reduce visual clutter, and simplify the reporting and cleanup workflow.
-
-Our key takeaway is that environmental technology must be practical and accessible to the people using it, especially in the field.
-
-## Impact on Al Dhafra
-
-Qurm Watch is designed to help local caretakers and cleanup crews reduce unnecessary search efforts, improve coordination, and document environmental progress.
-
-Potential impact can be measured through:
-
-- Number of reported and verified cleanup cases.
-- Time between reporting and resolution.
-- Recurring pollution locations.
-- Before-and-after environmental evidence.
-
-Starting at Al Mirfa Lagoon, the solution could extend to other coastal habitats across Al Dhafra.
-
-## Sustainability & Future Development
-
-- Automated AI-powered debris detection.
-- Locally hosted computer vision models to reduce external service costs.
-- Multi-user reporting and cleanup coordination.
-- Optional drone-assisted monitoring for difficult-to-access areas.
-- Field validation with local environmental caretakers and cleanup crews.
-
-The current prototype demonstrates the complete cleanup workflow using manual and prepared visual highlights. Automated AI detection and real-world field validation are planned.
-
-## Technology Stack
-
-React · TypeScript · Vite · Leaflet · OpenStreetMap · IndexedDB
-
-### Run Locally
-
+## Run Locally
 ```bash
 npm ci
-npm run dev
+npm run build
+npm start   # Serves dist/ and /api/* on http://127.0.0.1:8787
 ```
-
----
-
-**Built for Al Dhafra. Designed for measurable environmental impact.**
-
-Qurm Watch — Every report should lead to action, and every action should leave evidence.
