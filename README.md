@@ -4,6 +4,12 @@ Visitors photograph debris caught in mangroves near Al Mirfa Lagoon. A caretaker
 
 [Live site](https://qurm-watch.onrender.com/) | [API health](https://qurm-watch-api.onrender.com/api/health). Video link pending recording.
 
+## Try the simulation
+
+The homepage opens on the illustrative lagoon. Select **Play the lagoon demo** for the 45-second sequence. Pause, scrub, or choose a camera to inspect the first net. The counters sum caught time across all modeled nets. Open **Model assumptions** to compare identical search times. **Report debris** starts a report. **Live cases** opens the operational overview.
+
+A local 30-second foreground replay on a Dell G15 5515 using headless Chrome 159.0.8154.112 at 1280 × 900 delivered a median animation-frame callback rate of 145 FPS (4,306 intervals). This single-machine browser measurement describes the test setup.
+
 ## Try it in two minutes
 1. Open **Report**, select a prepared example, confirm its category and map pin, and submit. For your own photo, drag across the debris when AI is unavailable.
 2. In **Cleanups**, select the case and choose **Approve & Assign**.

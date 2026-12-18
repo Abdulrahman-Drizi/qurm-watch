@@ -1,1 +1,40 @@
-.twin{position:relative;height:calc(100svh - 100px);min-height:580px;background:#102b30;color:#effff9;isolation:isolate;overflow:hidden}.lagoon-scene,.lagoon-scene canvas,.lagoon-scene figure,.lagoon-scene img{position:absolute;inset:0;width:100%;height:100%;margin:0;object-fit:cover}.lagoon-scene figcaption{position:absolute;top:38%;background:#142c31;padding:.6rem}.glass{position:absolute;background:#0d262ce8;border:1px solid #81adaa66;border-radius:12px;padding:14px;box-shadow:0 8px 28px #112b3344}.twin-stats{top:16px;left:16px}.twin h2{font-size:1rem;color:inherit;margin:0 0 10px}.twin-stats div,.camera,.transport div{display:flex;gap:6px;flex-wrap:wrap}.twin-stats span{font-size:.78rem;margin-right:1em}.twin-stats b{display:block;font:600 2rem monospace;color:#79efcb}.twin-stats span+span b{color:#ffada1}.camera{left:50%;top:16px;transform:translateX(-50%)}.twin button{background:transparent;color:inherit;border:1px solid #688682;border-radius:6px;padding:5px 8px;cursor:pointer}.twin button[aria-pressed=true]{background:#285f5c;border-color:#76dfc6}.settings{right:16px;top:16px;max-width:235px}.settings label,.settings input,.settings small{display:block}.settings input{width:100%}.settings label{margin-top:12px}.settings small,.transport small{color:#b8d3cd}.transport{bottom:16px;left:16px;right:16px}.transport div{margin:6px 0}.transport p{margin:0}.transport output{margin-left:auto}@media(max-width:850px){.camera{top:130px;left:12px;transform:none}.twin-stats{left:12px;top:8px}.settings{top:190px;right:10px;max-height:220px;overflow:auto}.transport{bottom:8px;left:8px;right:8px}.twin{min-height:670px}}
+.app-shell--simulation {height:100svh;min-height:620px;background:#101f21;color:#eef8f0}
+.app-shell--simulation .topbar {background:#0e2123;border-color:#385050;z-index:4}
+.app-shell--simulation .topbar strong,.app-shell--simulation .nav-link {color:#e6f2ec}
+.app-shell--simulation .brand-sub {color:#a2c1b9}
+.app-shell--simulation .nav-link:hover,.app-shell--simulation .nav-link.is-active {background:#214746}
+.app-shell--simulation .main-content {padding:0;max-width:none;display:flex;min-height:0}
+.twin {position:relative;flex:1;isolation:isolate;overflow:hidden;background:#244b4b;color:#f5faf4}
+.lagoon-scene,.lagoon-scene canvas,.lagoon-poster,.scene-shade {position:absolute;inset:0;width:100%;height:100%}
+.lagoon-poster,.twin {background:#244b4b url('/images/lagoon-overview.jpg') center/cover}
+.scene-shade {pointer-events:none;background:linear-gradient(90deg,#081d22ad,transparent 62%),linear-gradient(0deg,#071c23b8,transparent 50%)}
+.glass,.station {background:#0b2427ee;border:1px solid #749b945c;border-radius:10px;box-shadow:0 4px 24px #0718182b}
+.station,.settings,.readout,.transport,.scene-copy {position:absolute}
+.lagoon-scene {isolation:isolate}
+.lagoon-scene .patch-label {z-index:1}
+.station {top:20px;left:3%;padding:9px 13px;font:600 .77rem monospace;letter-spacing:.04em}
+.signal {display:inline-block;background:#7df6d1;width:8px;height:8px;border-radius:50%;margin-right:8px}
+.settings {top:20px;right:3%;z-index:3;padding:10px 14px;max-width:275px}
+.settings summary {cursor:pointer}.settings label,.settings input {display:block}.settings label {margin:12px 0;font-size:.84rem}.settings input {width:100%;accent-color:#7ee3c8}
+.scene-copy {left:4%;bottom:180px;max-width:min(550px,55%)}
+.scene-copy small,.readout h2 {font:600 .75rem monospace;letter-spacing:.12em;text-transform:uppercase;color:#beeddf}
+.scene-copy h1 {font:500 clamp(2.4rem,4.8vw,5.4rem)/1.02 Georgia,serif;letter-spacing:-.045em;color:white;margin:12px 0}
+.scene-copy p {font-size:1.03rem;max-width:40ch;line-height:1.5;color:#fff;margin:0 0 16px;text-shadow:0 1px 6px #17302b}
+.scene-actions,.playback,.values {display:flex;align-items:center;gap:8px}
+.twin button,.playback select {border:1px solid #749991;background:#153336;color:#f0f7f3;padding:8px 12px;border-radius:6px;cursor:pointer}
+.twin button:hover,.twin button[aria-pressed=true] {background:#305956}
+.twin button.launch {background:#a1f4d8;color:#103832;font-weight:700;border-color:#a1f4d8}
+.readout {right:3%;bottom:180px;padding:18px;min-width:230px}
+.readout h2 {margin:0 0 12px}.values {gap:25px}.values span {font-size:.8rem}.values b {display:block;color:#8af3ce;font:500 2.1rem monospace}.values span+span b {color:#ffac92}
+.readout small,.transport small {font-size:.73rem;color:#c6d9d4}.readout p {max-width:230px;font-size:.8rem}
+.transport {bottom:15px;left:3%;right:3%;padding:12px 16px}
+.playback select {margin-left:auto}.scrubber {display:block;width:100%;accent-color:#82eacc;padding:0;margin:9px 0 2px}
+.milestones {display:flex;justify-content:space-between}.milestones button {background:transparent;border:0;padding:4px;font-size:.8rem}
+.patch-label {position:absolute;top:0;left:0;pointer-events:none;white-space:nowrap;background:#142b28e8;color:#ffdf97;border-left:3px solid #ffc755;padding:4px 9px;font:600 .73rem monospace;border-radius:3px}
+@media(max-width:720px){
+ .app-shell--simulation {min-height:790px}.app-shell--simulation .topbar {padding:8px;gap:4px}.app-shell--simulation .main-nav{order:3;width:100%;flex-wrap:nowrap;overflow:auto}.app-shell--simulation .nav-link{padding:7px;font-size:.78rem}
+ .station,.settings{top:10px;font-size:.7rem}.settings[open]{top:auto;bottom:10px;right:3%;left:3%;max-width:none;max-height:65%;overflow:auto}
+ .readout {top:56px;left:3%;right:auto;bottom:auto;padding:9px 12px;min-width:0}.readout h2{font-size:.65rem;margin:0}.values b{display:inline-block;margin-left:6px;font-size:1.1rem}.values{gap:10px}
+ .scene-copy {bottom:150px;max-width:92%}.scene-copy h1{font-size:2.6rem}.scene-copy p{font-size:.9rem}.scene-copy small{font-size:.65rem}
+ .transport{padding:8px;bottom:8px}.playback{gap:3px}.playback button,.playback select{font-size:.72rem;padding:7px 5px}.milestones button{font-size:.63rem;padding:5px 2px}
+}

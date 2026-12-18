@@ -23,11 +23,11 @@ import {
 } from './types';
 
 const Simulation = React.lazy(() => import('./simulation/Simulation'));
-const NAV_TABS: NavTab[] = ['overview', 'map', 'report', 'operations', 'insights','simulation','evidence'];
+const NAV_TABS: NavTab[] = ['simulation', 'overview', 'map', 'report', 'operations', 'insights', 'evidence'];
 const ROLES: Role[] = ['visitor', 'caretaker', 'crew', 'authority'];
 
 export function App() {
-  const [tab, setTab] = useState<NavTab>('overview');
+  const [tab, setTab] = useState<NavTab>('simulation');
   const [role, setRole] = useState<Role>('visitor');
   const [lang, setLang] = useState<Language>('en');
   const [reports, setReports] = useState<PollutionReport[]>(localReports);
@@ -139,9 +139,9 @@ export function App() {
   ).length;
 
   return (
-    <div className="app-shell">
+    <div className={tab === 'simulation' ? 'app-shell app-shell--simulation' : 'app-shell'}>
       <header className="topbar">
-        <div className="topbar__brand" onClick={() => setTab('overview')}>
+        <div className="topbar__brand" onClick={() => setTab('simulation')}>
           <div className="brand-mark" aria-hidden="true">
             🌿
           </div>
@@ -372,8 +372,14 @@ export function App() {
           />
         )}
 
-        {tab === 'simulation' && <React.Suspense fallback={<p>Loading simulation...</p>}><Simulation/></React.Suspense>}
+        {tab === 'simulation' && (
+          <React.Suspense fallback={<p className="simulation-loading" role="status">Loading the lagoon…</p>}>
+            <Simulation onReport={() => setTab('report')} onCases={() => setTab('operations')} />
+          </React.Suspense>
+        )}
         {tab === 'evidence' && <section className="panel-card"><h2>Evidence</h2><p>Documented field-test sample size: 0. No participant notes or comparison screenshots supplied yet.</p>
+          <h3>Planned user test</h3><p>Time how long it takes to identify a target from a plain report and from a marked photo, pin and viewpoint. Alternate the order across matched targets. Record the role, elapsed seconds, unsuccessful attempts and any confusing steps.</p>
+          <h3>Software checks</h3><p>The automated journey exercises reporting, assignment, follow-up upload and caretaker review at 1280 and 390 pixels. Model tests compare identical debris arrivals under equal search times.</p>
           <table><caption>Field test record</caption><tbody>{['Tester roles and tasks','Median search time with Qurm Watch','Median search time without Qurm Watch','What confused testers','Changes and before/after screenshots'].map(row=><tr key={row}><th scope="row">{row}</th><td>Awaiting field notes</td></tr>)}</tbody></table>
           <h3>Prototype scope</h3><table><tbody><tr><th>Works today</th><td>Photo reporting, manual marks, crew assignment and caretaker review.</td></tr><tr><th>Simulated</th><td>Lagoon, tide, debris arrivals, crew search times and sample cases.</td></tr><tr><th>Not built yet</th><td>Measured tide forecasts and authenticated crew dispatch.</td></tr></tbody></table></section>}
         {tab === 'insights' && <InsightsView reports={reports} />}

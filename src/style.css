@@ -1256,3 +1256,7 @@ textarea {
 }
 
 .queue-item,.crew-card,.ops-detail,.ops-queue,.panel-card {min-width:0;overflow-wrap:anywhere}
+.simulation-loading {
+  position:fixed;inset:60px 0 0;margin:0;padding:2rem;color:white;
+  background:linear-gradient(#132c3566,transparent),url('/images/lagoon-overview.jpg') center/cover;
+}

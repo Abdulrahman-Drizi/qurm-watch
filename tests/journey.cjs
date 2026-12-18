@@ -15,20 +15,30 @@ async function run(){
       const click=name=>button(name).click();
       const title='Journey '+width;
       await page.goto(base,{waitUntil:'domcontentloaded'});
-      await click('Report');
+      await button('Play the lagoon demo').waitFor();
+      await click('Report debris');
       await page.locator('.sample-preset-btn').first().click();
       await page.getByText('Prepared sample, not AI output',{exact:true}).waitFor();
-      await click('Home');
+      await click('Live cases');
       await click('Report');
       await page.locator('input[type=file]').setInputFiles(path.resolve('public/images/before.jpg'));
       await page.getByText('AI unavailable, mark the debris yourself').waitFor();
       const img=page.locator('.annotated-frame img');
       await img.scrollIntoViewIfNeeded();
       const rect=await img.boundingBox();
-      await page.mouse.move(rect.x+rect.width*.2,rect.y+rect.height*.3);
-      await page.mouse.down();
-      await page.mouse.move(rect.x+rect.width*.7,rect.y+rect.height*.6);
-      await page.mouse.up();
+      const from={x:rect.x+rect.width*.2,y:rect.y+rect.height*.3};
+      const to={x:rect.x+rect.width*.7,y:rect.y+rect.height*.6};
+      if(width===390){
+        const touch=await page.context().newCDPSession(page);
+        await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[from]});
+        await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[to]});
+        await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+      }else{
+        await page.mouse.move(from.x,from.y);
+        await page.mouse.down();
+        await page.mouse.move(to.x,to.y);
+        await page.mouse.up();
+      }
       await page.getByText('Marked by reporter',{exact:true}).waitFor();
       await page.getByLabel('Report Title').fill(title);
       await page.getByRole('button',{name:/Confirm & Set Location/}).click();
@@ -69,7 +79,13 @@ async function run(){
         await second.close();
       }
       await click('Simulation');
-      await click('Guided demo');await click('Pause');await click('Verified');await click('Root level');
+      await click('Guided demo');
+      await page.waitForFunction(()=>Number(document.querySelector('.scrubber')?.value) > .25);
+      await click('Pause');await click('Verified');
+      await page.getByLabel('Camera view').selectOption('Root level');
+      await page.getByLabel('Story timeline').focus();
+      await page.keyboard.press('End');
+      await button('Open live workflow').waitFor();
       await page.getByText('Simulation. Illustrative site and tide, not a forecast.').waitFor();
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'simulation width '+width);
       await click('Evidence');

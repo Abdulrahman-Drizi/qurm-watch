@@ -359,7 +359,7 @@ export const ReportWizard: React.FC<ReportWizardProps> = ({
                   rows={2}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Tide state, access landmark, or wildlife entanglement details…"
+                  placeholder="Where should the crew stand? Include a landmark or approach note."
                 />
               </label>
             </div>

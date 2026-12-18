@@ -454,6 +454,7 @@ export const OperationsView: React.FC<OperationsViewProps> = ({
                   <strong>Safety &amp; Habitat Note:</strong> {r.safetyNotes}
                 </div>
 
+                {r.description && <p>{r.description}</p>}
                 <div className="btn-row" style={{ flexWrap: 'wrap' }}>
                   <a
                     href={`https://www.google.com/maps?q=${r.lat},${r.lng}`}
