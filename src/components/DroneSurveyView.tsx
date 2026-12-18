@@ -15,7 +15,7 @@ interface DroneFrame {
   pinLng: number;
   category: WasteCategory;
   severity: Severity;
-  confidence: number;
+  confidence?: number;
   detections: DetectionBox[];
   confirmed: boolean;
   convertedReportId?: string;

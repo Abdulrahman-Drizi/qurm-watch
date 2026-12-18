@@ -5,6 +5,7 @@ interface AnnotatedImageProps {
   src: string;
   alt: string;
   detections?: DetectionBox[];
+  onMark?: (bbox: DetectionBox['bbox']) => void;
   compact?: boolean;
 }
 
@@ -12,19 +13,38 @@ export const AnnotatedImage: React.FC<AnnotatedImageProps> = ({
   src,
   alt,
   detections = [],
+  onMark,
   compact = false,
 }) => {
   const [showOverlay, setShowOverlay] = useState(true);
 
+  const start = React.useRef<[number, number] | null>(null);
+  const point = (event: React.PointerEvent<HTMLImageElement>): [number, number] => {
+    const r = event.currentTarget.getBoundingClientRect();
+    const percent = (value: number) => Math.min(100, Math.max(0, value * 100));
+    return [percent((event.clientX-r.left)/r.width), percent((event.clientY-r.top)/r.height)];
+  };
   return (
+    <>
+    {src === '/images/before.jpg' && <small>Illustrative image, not Al Mirfa. Prepared sample, not AI output</small>}
     <div className={`annotated-frame ${compact ? 'annotated-frame--compact' : ''}`}>
-      <img src={src} alt={alt} className="annotated-frame__img" />
+      <img draggable={false} style={onMark ? {touchAction: 'none', cursor: 'crosshair'} : undefined}
+        onPointerDown={e => { if (onMark) { start.current = point(e); e.currentTarget.setPointerCapture(e.pointerId); } }}
+        onPointerCancel={() => { start.current = null; }}
+        onPointerUp={e => {
+          if (!onMark || !start.current) return;
+          const [x,y] = start.current;
+          start.current = null;
+          const [endX,endY] = point(e);
+          const w = Math.abs(endX-x), h = Math.abs(endY-y);
+          if (w > 1 && h > 1) { onMark([Math.min(x,endX),Math.min(y,endY),w,h]); setShowOverlay(true); }
+        }} src={src} alt={alt} className="annotated-frame__img" />
       {showOverlay && detections.length > 0 && (
         <svg
           className="annotated-frame__svg"
           viewBox="0 0 100 100"
           preserveAspectRatio="none"
-          aria-label="AI detection bounding boxes"
+          aria-label="Debris bounding boxes"
         >
           {detections.map((box) => {
             const [x, y, w, h] = box.bbox;
@@ -61,7 +81,7 @@ export const AnnotatedImage: React.FC<AnnotatedImageProps> = ({
                   fontFamily="Plus Jakarta Sans, sans-serif"
                   fontWeight="600"
                 >
-                  {box.label} ({box.confidence}%)
+                  {box.label}{box.confidence != null && ` (${box.confidence}%)`}
                 </text>
               </g>
             );
@@ -74,9 +94,9 @@ export const AnnotatedImage: React.FC<AnnotatedImageProps> = ({
           className="annotated-frame__toggle"
           onClick={() => setShowOverlay((v) => !v)}
         >
-          {showOverlay ? 'Hide AI Boxes' : 'Show AI Boxes'}
+          {showOverlay ? 'Hide boxes' : 'Show boxes'}
         </button>
       )}
-    </div>
+    </div></>
   );
 };

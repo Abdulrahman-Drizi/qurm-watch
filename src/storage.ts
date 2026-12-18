@@ -6,55 +6,84 @@ import {
   Role,
   Severity,
   VerificationResult,
+  TimelineEvent,
   WasteCategory,
 } from './types';
 
 const STORAGE_KEY = 'qurm-watch-v2-reports';
 
-export async function checkBackendHealth(): Promise<{
-  backendAvailable: boolean;
-  mode: 'demo' | 'live';
-}> {
-  try {
-    const res = await fetch('/api/health', { signal: AbortSignal.timeout(1500) });
-    if (!res.ok) return { backendAvailable: false, mode: 'demo' };
-    const data = await res.json();
-    return {
-      backendAvailable: true,
-      mode: data.mode === 'live' ? 'live' : 'demo',
-    };
-  } catch {
-    return { backendAvailable: false, mode: 'demo' };
-  }
+export const apiUrl = (path: string) => (import.meta.env.VITE_API_URL || '').replace(/\/$/, '') + path;
+
+export async function remoteReports(): Promise<PollutionReport[]> {
+  const response = await fetch(apiUrl('/api/reports'), {signal: AbortSignal.timeout(8000), cache: 'no-store'});
+  if (!response.ok) throw new Error('Sync unavailable');
+  const {reports} = await response.json();
+  if (!Array.isArray(reports)) throw new Error('Invalid report list');
+  return reports.map(normalizeReport);
 }
 
-export async function loadReports(backendAvailable: boolean): Promise<PollutionReport[]> {
-  if (backendAvailable) {
-    try {
-      const res = await fetch('/api/reports');
-      if (res.ok) {
-        const data = await res.json();
-        if (Array.isArray(data.reports) && data.reports.length > 0) {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(data.reports));
-          return data.reports;
-        }
-      }
-    } catch {
-      // Fall back to localStorage
-    }
-  }
-
+export function localReports(): PollutionReport[] {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-    }
-  } catch {
-    // Ignore parse error
-  }
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_REPORTS));
+    const records = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if (Array.isArray(records)) return records.map(normalizeReport);
+  } catch { /* Use built-in examples on first visit. */ }
   return INITIAL_REPORTS;
+}
+
+function normalizeReport(report: PollutionReport): PollutionReport {
+      if (report.beforePhoto !== '/images/before.jpg' && report.aiMode === 'demo') {
+        return {...report, aiMode: 'manual', detections: [], verification: undefined, aiConfidence: undefined,
+          ecologicalRisk: '', recommendedAction: '', timeline: report.timeline.map((event: TimelineEvent) =>
+            ({...event, note: event.note.split(' AI assessment:')[0]}))};
+      }
+      if (report.beforePhoto !== '/images/before.jpg' && report.verification?.mode === 'demo') return {...report, verification:undefined};
+      return report;
+}
+
+export async function preparePhoto(file: File): Promise<string> {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  const blob = await new Promise<Blob>((resolve,reject) => canvas.toBlob(value => value ? resolve(value) : reject(new Error('Image unavailable')), 'image/jpeg', .82));
+  const url = '/local-photos/' + crypto.randomUUID();
+  await navigator.serviceWorker.ready;
+  if (!navigator.serviceWorker.controller) await new Promise<void>(resolve => navigator.serviceWorker.addEventListener('controllerchange', () => resolve(), {once:true}));
+  await (await caches.open('qurm-photos')).put(url, new Response(blob, {headers:{'Content-Type':'image/jpeg'}}));
+  return url;
+}
+
+async function photoData(url: string): Promise<string> {
+  if (url.startsWith('data:image/')) return url;
+  const response = await fetch(url);
+  if (!response.ok) throw new Error('Image unavailable');
+  const blob = await response.blob();
+  return new Promise((resolve,reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+}
+
+export async function syncReport(report: PollutionReport, existing: boolean) {
+  const record = {...report};
+  for (const key of ['beforePhoto','afterPhoto'] as const) {
+    const url = record[key];
+    if (!url || !(url.startsWith('/local-photos/') || url.startsWith('data:'))) continue;
+    const upload = await fetch(apiUrl('/api/upload'), {method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({dataUrl: await photoData(url)})});
+    if (!upload.ok) throw new Error('Upload failed');
+    record[key] = apiUrl((await upload.json()).url);
+  }
+  const response = await fetch(apiUrl('/api/reports' + (existing ? '/' + encodeURIComponent(record.id) : '')), {
+    method: existing ? 'PATCH' : 'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(record)
+  });
+  if (!response.ok) throw new Error('Sync failed');
+  return (await response.json()).report as PollutionReport;
 }
 
 export function saveReportsLocal(reports: PollutionReport[]): void {
@@ -62,39 +91,6 @@ export function saveReportsLocal(reports: PollutionReport[]): void {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(reports));
   } catch {
     // Ignore quota errors on large base64 images
-  }
-}
-
-export async function persistNewReport(
-  report: PollutionReport,
-  backendAvailable: boolean
-): Promise<void> {
-  if (!backendAvailable) return;
-  try {
-    await fetch('/api/reports', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(report),
-    });
-  } catch {
-    // Local state already saved
-  }
-}
-
-export async function persistReportPatch(
-  id: string,
-  patch: Partial<PollutionReport>,
-  backendAvailable: boolean
-): Promise<void> {
-  if (!backendAvailable) return;
-  try {
-    await fetch(`/api/reports/${encodeURIComponent(id)}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(patch),
-    });
-  } catch {
-    // Local state already saved
   }
 }
 
@@ -134,32 +130,32 @@ export async function analyzePollutionImage(params: {
   hintCategory?: WasteCategory;
   backendAvailable: boolean;
 }): Promise<{
-  mode: 'demo' | 'live';
+  mode: 'manual' | 'live';
   category: WasteCategory;
   severity: Severity;
-  confidence: number;
+  confidence?: number;
   ecologicalRisk: string;
   recommendedAction: string;
   detections: DetectionBox[];
 }> {
   if (params.backendAvailable) {
     try {
-      const res = await fetch('/api/analyze', {
+      const res = await fetch(apiUrl('/api/analyze'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ imageBase64: params.imageDataUrl }),
+        body: JSON.stringify({ imageBase64: await photoData(params.imageDataUrl) }),
       });
       if (res.ok) {
         const data = await res.json();
         if (data.mode === 'live' && data.result) {
           const r = data.result;
-          const detections: DetectionBox[] = (r.detections || []).map(
+          const detections: DetectionBox[] = (r.detections || []).filter((d: any) => Array.isArray(d.bbox) && d.bbox.length === 4 && d.bbox.every(Number.isFinite)).map(
             (d: any, idx: number) => ({
               id: `live-${idx}`,
               label: String(d.label || 'Suspected debris'),
               category: d.category || 'Unidentified Debris',
-              confidence: Number(d.confidence || 75),
-              bbox: Array.isArray(d.bbox) && d.bbox.length === 4 ? d.bbox : [24, 30, 44, 36],
+              confidence: Number.isFinite(d.confidence) ? d.confidence : undefined,
+              bbox: d.bbox,
               isNatural: Boolean(d.isNatural),
             })
           );
@@ -169,7 +165,7 @@ export async function analyzePollutionImage(params: {
             category:
               (primary?.category as WasteCategory) || params.hintCategory || 'Unidentified Debris',
             severity: r.severity || 'Medium',
-            confidence: primary?.confidence || 78,
+            confidence: primary?.confidence,
             ecologicalRisk: r.ecologicalRisk || 'Potential marine debris hazard near mangrove roots.',
             recommendedAction:
               r.recommendedAction || 'Review detection and dispatch cleanup crew if confirmed.',
@@ -182,41 +178,13 @@ export async function analyzePollutionImage(params: {
     }
   }
 
-  // Demo Mode: deterministic, clearly labeled sample analysis
-  const cat = params.hintCategory || 'Fishing Net';
-  const isNet = cat === 'Fishing Net' || cat === 'Ropes & Lines';
-  const severity: Severity = isNet ? 'Critical' : cat === 'Plastic Bags' ? 'High' : 'Medium';
-  const confidence = isNet ? 92 : 84;
-
   return {
-    mode: 'demo',
-    category: cat,
-    severity,
-    confidence,
-    ecologicalRisk: isNet
-      ? 'High entanglement risk for crabs, juvenile fish, and mangrove pneumatophores.'
-      : 'Synthetic debris may fragment into microplastics or smother young mangrove seedlings.',
-    recommendedAction: isNet
-      ? 'Dispatch crew at low tide with line-cutters; avoid pulling directly on aerial roots.'
-      : 'Schedule shoreline removal and verify with a follow-up photograph.',
-    detections: [
-      {
-        id: 'demo-debris-1',
-        label: `Suspected ${cat} (Demo Detection)`,
-        category: cat,
-        confidence,
-        bbox: [22, 34, 46, 36],
-        isNatural: false,
-      },
-      {
-        id: 'demo-root-1',
-        label: 'Mangrove Roots / Branches (Natural — Excluded)',
-        category: 'Natural Mangrove Root',
-        confidence: 95,
-        bbox: [10, 14, 26, 54],
-        isNatural: true,
-      },
-    ],
+    mode: 'manual',
+    category: 'Unidentified Debris',
+    severity: 'Medium',
+    ecologicalRisk: '',
+    recommendedAction: '',
+    detections: [],
   };
 }
 
@@ -225,23 +193,23 @@ export async function compareBeforeAfterImages(params: {
   afterPhoto: string;
   category: WasteCategory;
   backendAvailable: boolean;
-}): Promise<VerificationResult> {
+}): Promise<VerificationResult | undefined> {
   if (params.backendAvailable) {
     try {
-      const res = await fetch('/api/verify', {
+      const res = await fetch(apiUrl('/api/verify'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          beforeImage: params.beforePhoto,
-          afterImage: params.afterPhoto,
+          beforeImage: await photoData(params.beforePhoto),
+          afterImage: await photoData(params.afterPhoto),
         }),
       });
       if (res.ok) {
         const data = await res.json();
-        if (data.mode === 'live' && data.result) {
+        if (data.mode === 'live' && ['Appears removed', 'Partially removed', 'Still visible', 'New debris detected', 'Insufficient evidence'].includes(data.result?.verdict) && Number.isFinite(data.result.confidence)) {
           return {
-            verdict: data.result.verdict || 'Appears removed',
-            confidence: Number(data.result.confidence || 85),
+            verdict: data.result.verdict,
+            confidence: data.result.confidence,
             notes:
               data.result.notes ||
               'Live Vision AI compared the before and after images.',
@@ -255,16 +223,7 @@ export async function compareBeforeAfterImages(params: {
     }
   }
 
-  const sameImage = params.beforePhoto === params.afterPhoto;
-  return {
-    verdict: sameImage ? 'Still visible' : 'Appears removed',
-    confidence: sameImage ? 91 : 90,
-    notes: sameImage
-      ? 'Demo comparison: follow-up image matches original debris frame — suspected waste still visible.'
-      : `Demo comparison: previously flagged ${params.category.toLowerCase()} region appears clear; accounting for camera angle and tidal lighting shifts. Caretaker final sign-off required.`,
-    mode: 'demo',
-    analyzedAt: new Date().toISOString(),
-  };
+  return undefined;
 }
 
 export function appendTimeline(

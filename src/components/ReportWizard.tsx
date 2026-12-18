@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { AL_MIRFA_CENTER, SAMPLE_PRESETS, calculatePriorityScore } from '../data';
 import {
-  analyzePollutionImage,
+  analyzePollutionImage, preparePhoto,
   findPotentialDuplicates,
 } from '../storage';
 import {
@@ -41,8 +41,8 @@ export const ReportWizard: React.FC<ReportWizardProps> = ({
   const [photo, setPhoto] = useState<string>('');
   const [sourceType, setSourceType] = useState<'smartphone' | 'sample'>('smartphone');
   const [analyzing, setAnalyzing] = useState(false);
-  const [aiMode, setAiMode] = useState<'demo' | 'live'>('demo');
-  const [aiConfidence, setAiConfidence] = useState(90);
+  const [aiMode, setAiMode] = useState<PollutionReport['aiMode']>('demo');
+  const [aiConfidence, setAiConfidence] = useState<number>();
   const [aiCorrected, setAiCorrected] = useState(false);
   const [detections, setDetections] = useState<DetectionBox[]>([]);
   const [ecologicalRisk, setEcologicalRisk] = useState('');
@@ -52,10 +52,11 @@ export const ReportWizard: React.FC<ReportWizardProps> = ({
   const [severity, setSeverity] = useState<Severity>('High');
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [zone, setZone] = useState('West Channel Inlet');
+  const [zone, setZone] = useState('Illustrative: West Channel Inlet');
   const [lat, setLat] = useState(AL_MIRFA_CENTER[0] + 0.0018);
   const [lng, setLng] = useState(AL_MIRFA_CENTER[1] - 0.0032);
-  const [gpsStatus, setGpsStatus] = useState('Map Pin Ready (±5m)');
+  const [accuracy, setAccuracy] = useState<number>();
+  const [gpsStatus, setGpsStatus] = useState('Choose a map pin');
   const [reporterName, setReporterName] = useState('Visitor Report');
   const [submittedId, setSubmittedId] = useState<string | null>(null);
 
@@ -75,13 +76,14 @@ export const ReportWizard: React.FC<ReportWizardProps> = ({
     [category, severity]
   );
 
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = async () => {
-      const dataUrl = String(reader.result || '');
+    setAnalyzing(true);
+    try {
+      const dataUrl = await preparePhoto(file);
       setPhoto(dataUrl);
+      setDescription('');
       setSourceType('smartphone');
       setAnalyzing(true);
       const res = await analyzePollutionImage({
@@ -100,8 +102,7 @@ export const ReportWizard: React.FC<ReportWizardProps> = ({
       setAiCorrected(false);
       setAnalyzing(false);
       setStep(2);
-    };
-    reader.readAsDataURL(file);
+    } catch { setAnalyzing(false); window.alert('Could not read this photo. Try a JPEG or PNG.'); }
   };
 
   const handleLoadSample = async (presetId: string) => {
@@ -119,6 +120,7 @@ export const ReportWizard: React.FC<ReportWizardProps> = ({
       setRecommendedAction(preset.recommendedAction);
       setTitle(preset.name);
       setDescription(preset.description);
+      setAccuracy(undefined);
       setLat(preset.lat);
       setLng(preset.lng);
       setZone(preset.zone);
@@ -138,12 +140,11 @@ export const ReportWizard: React.FC<ReportWizardProps> = ({
       (pos) => {
         setLat(Number(pos.coords.latitude.toFixed(5)));
         setLng(Number(pos.coords.longitude.toFixed(5)));
+        setAccuracy(pos.coords.accuracy);
         setGpsStatus(`GPS Locked (±${Math.round(pos.coords.accuracy)}m)`);
       },
       () => {
-        setLat(24.1038);
-        setLng(53.4851);
-        setGpsStatus('Al Mirfa Lagoon field fallback (±5m)');
+        setGpsStatus('GPS unavailable. Choose the patch on the map.');
       },
       { timeout: 4000 }
     );
@@ -151,7 +152,7 @@ export const ReportWizard: React.FC<ReportWizardProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const id = `QW-2026-${String(reports.length + 1).padStart(3, '0')}`;
+    const id = 'QW-' + crypto.randomUUID();
     const now = new Date().toISOString();
     const newReport: PollutionReport = {
       id,
@@ -159,7 +160,7 @@ export const ReportWizard: React.FC<ReportWizardProps> = ({
       zone,
       lat,
       lng,
-      gpsAccuracyMeters: 5,
+      gpsAccuracyMeters: accuracy,
       category,
       severity,
       priorityScore: priorityPreview.score,
@@ -252,17 +253,16 @@ export const ReportWizard: React.FC<ReportWizardProps> = ({
 
         {step === 1 && (
           <div className="wizard-step-body">
-            <h2>Report Mangrove Pollution in Under 60 Seconds</h2>
+            <h2>Report mangrove debris</h2>
             <p className="muted-text">
-              Upload a photo from your phone or camera. Qurm Watch’s vision pipeline highlights
-              suspected debris while excluding natural mangrove roots and branches.
+              Upload a photo and mark the debris. When available, live AI can suggest boxes for review.
             </p>
 
             <label className="upload-dropzone">
               <input
                 type="file"
                 accept="image/*"
-                capture="environment"
+                disabled={analyzing} capture="environment"
                 onChange={handleFileUpload}
               />
               <strong>{analyzing ? 'Analyzing photograph…' : 'Take Photo or Upload Image'}</strong>
@@ -276,7 +276,7 @@ export const ReportWizard: React.FC<ReportWizardProps> = ({
             <div className="sample-preset-grid">
               {SAMPLE_PRESETS.map((preset) => (
                 <button
-                  key={preset.id}
+                  disabled={analyzing} key={preset.id}
                   type="button"
                   className="sample-preset-btn"
                   onClick={() => handleLoadSample(preset.id)}
@@ -284,7 +284,7 @@ export const ReportWizard: React.FC<ReportWizardProps> = ({
                   <img src={preset.image} alt={preset.name} />
                   <div>
                     <strong>{preset.name}</strong>
-                    <span>{preset.subtitle}</span>
+                    <span>Illustrative image, not Al Mirfa</span>
                   </div>
                 </button>
               ))}
@@ -295,23 +295,22 @@ export const ReportWizard: React.FC<ReportWizardProps> = ({
         {step === 2 && (
           <div className="wizard-step-body">
             <div className="section-label-row">
-              <h3>AI Detection &amp; Human Review</h3>
+              <h3>Review the photo</h3>
               <span className="mode-pill">
-                {aiMode === 'live' ? 'Live Vision AI' : 'Demo Mode Sample AI'} · {aiConfidence}%
-                confidence
+                {aiMode === 'manual' ? 'AI unavailable, mark the debris yourself' : aiMode === 'demo' ? 'Prepared sample, not AI output' : 'Live Vision AI'}
+                {aiMode === 'live' && aiConfidence != null && ` - ${aiConfidence}%`}
               </span>
             </div>
 
-            <AnnotatedImage src={photo} alt="Reported debris" detections={detections} />
+            <AnnotatedImage src={photo} alt="Reported debris" onMark={aiMode === 'manual' ? bbox => setDetections([{ id: 'reporter-box', label: 'Marked by reporter', category, bbox, isNatural: false }]) : undefined} detections={detections} />
 
             <div className="ai-warning-note">
-              Natural mangrove roots &amp; branches are separated from suspected waste. Uncertain
-              detections require your confirmation before dispatch.
+              Review the location and category of suspected waste before dispatch.
             </div>
 
             <div className="form-grid">
               <label>
-                <span>Detected Waste Category (Editable)</span>
+                <span>Waste category</span>
                 <select
                   value={category}
                   onChange={(e) => {
@@ -400,7 +399,8 @@ export const ReportWizard: React.FC<ReportWizardProps> = ({
                 onPickLocation={(newLat, newLng) => {
                   setLat(newLat);
                   setLng(newLng);
-                  setGpsStatus('Manually pinned on map (±4m)');
+                  setAccuracy(undefined);
+                  setGpsStatus('Manually pinned on map');
                 }}
               />
             </div>
@@ -418,10 +418,10 @@ export const ReportWizard: React.FC<ReportWizardProps> = ({
               <label>
                 <span>Lagoon Zone</span>
                 <select value={zone} onChange={(e) => setZone(e.target.value)}>
-                  <option>West Channel Inlet</option>
-                  <option>Fisherman’s Pier Edge</option>
-                  <option>East Tidal Bend</option>
-                  <option>North Lagoon Inlet</option>
+                  <option>Illustrative: West Channel Inlet</option>
+                  <option>Illustrative: Fisherman’s Pier Edge</option>
+                  <option>Illustrative: East Tidal Bend</option>
+                  <option>Illustrative: North Lagoon Inlet</option>
                 </select>
               </label>
               <label>

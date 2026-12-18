@@ -1,0 +1,353 @@
+[
+  {
+    "id": "QW-2026-001",
+    "title": "Snagged Ghost Net on West Channel Roots",
+    "zone": "Illustrative: West Channel Inlet",
+    "lat": 24.1043,
+    "lng": 53.4841,
+    "gpsAccuracyMeters": 4,
+    "category": "Fishing Net",
+    "severity": "Critical",
+    "priorityScore": 92,
+    "status": "Verified",
+    "description": "Large green nylon fishing net wrapped around three mature mangrove clusters near the west inlet.",
+    "safetyNotes": "Low-tide access only. Wear cut-resistant gloves and avoid stepping on pneumatophores.",
+    "reportedBy": "Amna Al Mazrouei (Visitor)",
+    "assignedCrew": "Illustrative Crew A",
+    "createdAt": "2026-12-12T08:15:00Z",
+    "updatedAt": "2026-12-13T11:40:00Z",
+    "verifiedAt": "2026-12-13T11:40:00Z",
+    "beforePhoto": "/images/before.jpg",
+    "afterPhoto": "/images/after.jpg",
+    "aiMode": "demo",
+    "aiConfidence": 94,
+    "aiCorrected": false,
+    "ecologicalRisk": "Severe entanglement hazard for juvenile marine fauna and root suffocation.",
+    "recommendedAction": "Priority manual extraction at low tide with root-safe shears.",
+    "detections": [
+      {
+        "id": "d-001-1",
+        "label": "Entangled Fishing Net",
+        "category": "Fishing Net",
+        "confidence": 94,
+        "bbox": [
+          20,
+          32,
+          50,
+          40
+        ],
+        "isNatural": false
+      },
+      {
+        "id": "d-001-2",
+        "label": "Mangrove Roots (Natural — Excluded)",
+        "category": "Natural Mangrove Root",
+        "confidence": 97,
+        "bbox": [
+          56,
+          18,
+          30,
+          56
+        ],
+        "isNatural": true
+      }
+    ],
+    "verification": {
+      "verdict": "Appears removed",
+      "confidence": 92,
+      "notes": "Follow-up photo shows previously flagged net region clear of synthetic mesh; mangrove roots intact despite afternoon shadow shift.",
+      "mode": "demo",
+      "analyzedAt": "2026-12-13T11:10:00Z"
+    },
+    "source": "sample",
+    "timeline": [
+      {
+        "id": "t1",
+        "timestamp": "2026-12-12T08:15:00Z",
+        "actor": "Amna Al Mazrouei",
+        "role": "visitor",
+        "status": "Reported",
+        "note": "Submitted photo from west boardwalk with GPS lock (±4m)."
+      },
+      {
+        "id": "t2",
+        "timestamp": "2026-12-12T09:05:00Z",
+        "actor": "Dr. Rashid Al Dhaheri",
+        "role": "caretaker",
+        "status": "Approved",
+        "note": "Confirmed critical entanglement risk and approved for dispatch."
+      },
+      {
+        "id": "t3",
+        "timestamp": "2026-12-12T09:20:00Z",
+        "actor": "Dr. Rashid Al Dhaheri",
+        "role": "caretaker",
+        "status": "Assigned",
+        "note": "Assigned to Illustrative Crew A."
+      },
+      {
+        "id": "t4",
+        "timestamp": "2026-12-13T09:45:00Z",
+        "actor": "Illustrative Crew A",
+        "role": "crew",
+        "status": "Awaiting Verification",
+        "note": "Removed 1.8m net segment and uploaded follow-up evidence."
+      },
+      {
+        "id": "t5",
+        "timestamp": "2026-12-13T11:40:00Z",
+        "actor": "Dr. Rashid Al Dhaheri",
+        "role": "caretaker",
+        "status": "Verified",
+        "note": "Before-and-after comparison confirmed full removal."
+      }
+    ]
+  },
+  {
+    "id": "QW-2026-002",
+    "title": "Braided Mooring Rope & Buoy Fragments",
+    "zone": "Illustrative: Fisherman’s Pier Edge",
+    "lat": 24.1004,
+    "lng": 53.4934,
+    "gpsAccuracyMeters": 6,
+    "category": "Ropes & Lines",
+    "severity": "High",
+    "priorityScore": 76,
+    "status": "Awaiting Verification",
+    "description": "Frayed polypropylene mooring rope tangled near tidal culvert.",
+    "safetyNotes": "Slippery mudflat footing; use shoreline grabber hook.",
+    "reportedBy": "Omar Al Suwaidi (Visitor)",
+    "assignedCrew": "Illustrative Crew B",
+    "createdAt": "2026-12-14T10:20:00Z",
+    "updatedAt": "2026-12-15T07:50:00Z",
+    "beforePhoto": "/images/before.jpg",
+    "afterPhoto": "/images/after.jpg",
+    "aiMode": "demo",
+    "aiConfidence": 87,
+    "aiCorrected": true,
+    "ecologicalRisk": "Synthetic fibers shed microplastics and can snare wading birds.",
+    "recommendedAction": "Caretaker to review uploaded after-photo before closing case.",
+    "detections": [
+      {
+        "id": "d-002-1",
+        "label": "Synthetic Rope",
+        "category": "Ropes & Lines",
+        "confidence": 87,
+        "bbox": [
+          26,
+          38,
+          40,
+          32
+        ],
+        "isNatural": false
+      }
+    ],
+    "verification": {
+      "verdict": "Appears removed",
+      "confidence": 89,
+      "notes": "Rope bundle no longer visible in follow-up frame; awaiting caretaker final sign-off.",
+      "mode": "demo",
+      "analyzedAt": "2026-12-15T07:51:00Z"
+    },
+    "source": "sample",
+    "timeline": [
+      {
+        "id": "t21",
+        "timestamp": "2026-12-14T10:20:00Z",
+        "actor": "Omar Al Suwaidi",
+        "role": "visitor",
+        "status": "Reported",
+        "note": "Photo uploaded near Fisherman’s Pier."
+      },
+      {
+        "id": "t22",
+        "timestamp": "2026-12-14T11:15:00Z",
+        "actor": "Sara Al Kaabi",
+        "role": "caretaker",
+        "status": "Assigned",
+        "note": "Corrected category to Ropes & Lines and assigned Illustrative Crew B."
+      },
+      {
+        "id": "t23",
+        "timestamp": "2026-12-15T07:50:00Z",
+        "actor": "Illustrative Crew B",
+        "role": "crew",
+        "status": "Awaiting Verification",
+        "note": "Rope cleared; after-cleanup photo submitted."
+      }
+    ]
+  },
+  {
+    "id": "QW-2026-003",
+    "title": "Plastic Bags Trapped in East Tidal Bend",
+    "zone": "Illustrative: East Tidal Bend",
+    "lat": 24.1031,
+    "lng": 53.4969,
+    "gpsAccuracyMeters": 5,
+    "category": "Plastic Bags",
+    "severity": "High",
+    "priorityScore": 72,
+    "status": "Assigned",
+    "description": "Several single-use plastic bags caught on outer mangrove branches after windy evening.",
+    "safetyNotes": "Accessible by kayak or shallow wading at slack tide.",
+    "reportedBy": "Drone Survey #DS-14",
+    "assignedCrew": "Illustrative Crew C",
+    "createdAt": "2026-12-14T15:10:00Z",
+    "updatedAt": "2026-12-14T16:30:00Z",
+    "beforePhoto": "/images/before.jpg",
+    "aiMode": "demo",
+    "aiConfidence": 84,
+    "aiCorrected": false,
+    "ecologicalRisk": "Ingestion risk for sea turtles and smothering of young mangrove seedlings.",
+    "recommendedAction": "Deploy 2-person kayak team during morning slack tide.",
+    "detections": [
+      {
+        "id": "d-003-1",
+        "label": "Trapped Plastic Film / Bags",
+        "category": "Plastic Bags",
+        "confidence": 84,
+        "bbox": [
+          32,
+          28,
+          36,
+          34
+        ],
+        "isNatural": false
+      }
+    ],
+    "source": "sample",
+    "timeline": [
+      {
+        "id": "t31",
+        "timestamp": "2026-12-14T15:10:00Z",
+        "actor": "Drone Operator",
+        "role": "caretaker",
+        "status": "Reported",
+        "note": "Confirmed from aerial survey frame #DS-14 with manual map pin."
+      },
+      {
+        "id": "t32",
+        "timestamp": "2026-12-14T16:30:00Z",
+        "actor": "Sara Al Kaabi",
+        "role": "caretaker",
+        "status": "Assigned",
+        "note": "Assigned to Illustrative Crew C."
+      }
+    ]
+  },
+  {
+    "id": "QW-2026-004",
+    "title": "PET Bottles & Food Wrappers Along Sandbar",
+    "zone": "Illustrative: North Lagoon Inlet",
+    "lat": 24.1066,
+    "lng": 53.4898,
+    "gpsAccuracyMeters": 7,
+    "category": "Plastic Bottles",
+    "severity": "Medium",
+    "priorityScore": 54,
+    "status": "Under Review",
+    "description": "Scattered plastic bottles and snack wrappers washed onto the northern sandbar.",
+    "safetyNotes": "Standard shoreline access; no protected root intrusion needed.",
+    "reportedBy": "Khalid Al Mansoori (Visitor)",
+    "createdAt": "2026-12-15T06:45:00Z",
+    "updatedAt": "2026-12-15T06:50:00Z",
+    "beforePhoto": "/images/before.jpg",
+    "aiMode": "demo",
+    "aiConfidence": 81,
+    "aiCorrected": false,
+    "ecologicalRisk": "Moderate; likely to disperse into deeper channels on next high tide.",
+    "recommendedAction": "Approve and include in daily volunteer shoreline sweep.",
+    "detections": [
+      {
+        "id": "d-004-1",
+        "label": "Plastic Bottles",
+        "category": "Plastic Bottles",
+        "confidence": 81,
+        "bbox": [
+          25,
+          45,
+          38,
+          28
+        ],
+        "isNatural": false
+      }
+    ],
+    "source": "sample",
+    "timeline": [
+      {
+        "id": "t41",
+        "timestamp": "2026-12-15T06:45:00Z",
+        "actor": "Khalid Al Mansoori",
+        "role": "visitor",
+        "status": "Reported",
+        "note": "Submitted via mobile browser."
+      },
+      {
+        "id": "t42",
+        "timestamp": "2026-12-15T06:50:00Z",
+        "actor": "Qurm Watch Triage",
+        "role": "system",
+        "status": "Under Review",
+        "note": "Queued for caretaker review."
+      }
+    ]
+  },
+  {
+    "id": "QW-2026-005",
+    "title": "Corroded Metal Drum in Deep Mudflat",
+    "zone": "Illustrative: West Channel Inlet",
+    "lat": 24.1021,
+    "lng": 53.4818,
+    "gpsAccuracyMeters": 8,
+    "category": "Metal & Solid Waste",
+    "severity": "High",
+    "priorityScore": 70,
+    "status": "Inaccessible",
+    "description": "Partially buried rusted metal container inside dense mangrove root interior.",
+    "safetyNotes": "Sharp corroded edges & unstable soft mud; requires specialized extraction rig.",
+    "reportedBy": "Illustrative Crew B",
+    "assignedCrew": "Illustrative Crew A",
+    "createdAt": "2026-12-11T12:00:00Z",
+    "updatedAt": "2026-12-13T14:20:00Z",
+    "beforePhoto": "/images/before.jpg",
+    "aiMode": "demo",
+    "aiConfidence": 79,
+    "aiCorrected": false,
+    "ecologicalRisk": "Potential localized rust/residue leaching; sharp metal hazard.",
+    "recommendedAction": "Escalate to environmental authority for low-impact winch extraction.",
+    "detections": [
+      {
+        "id": "d-005-1",
+        "label": "Corroded Metal Container",
+        "category": "Metal & Solid Waste",
+        "confidence": 79,
+        "bbox": [
+          36,
+          38,
+          30,
+          32
+        ],
+        "isNatural": false
+      }
+    ],
+    "source": "sample",
+    "timeline": [
+      {
+        "id": "t51",
+        "timestamp": "2026-12-11T12:00:00Z",
+        "actor": "Illustrative Crew B",
+        "role": "crew",
+        "status": "Reported",
+        "note": "Logged during routine patrol."
+      },
+      {
+        "id": "t52",
+        "timestamp": "2026-12-13T14:20:00Z",
+        "actor": "Illustrative Crew A",
+        "role": "crew",
+        "status": "Inaccessible",
+        "note": "Flagged as inaccessible without damaging dense root mat; escalated."
+      }
+    ]
+  }
+]

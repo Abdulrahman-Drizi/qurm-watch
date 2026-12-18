@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 8787);
 const DIST_DIR = path.join(__dirname, 'dist');
-const DATA_DIR = path.join(__dirname, 'data');
+const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const UPLOADS_DIR = path.join(DATA_DIR, 'uploads');
 const REPORTS_FILE = path.join(DATA_DIR, 'reports.json');
 
@@ -38,6 +38,11 @@ function readReports() {
 function writeReports(reports) {
   fs.writeFileSync(REPORTS_FILE, JSON.stringify(reports, null, 2), 'utf8');
 }
+
+const seeds = JSON.parse(fs.readFileSync(path.join(__dirname, 'src/sample-reports.json'), 'utf8'));
+const existing = readReports() || [];
+const missing = seeds.filter(seed => !existing.some(report => report.id === seed.id));
+if (missing.length) writeReports([...existing, ...missing]);
 
 function sendJson(res, status, data) {
   res.writeHead(status, {
@@ -74,10 +79,43 @@ function readBody(req, maxBytes = 15 * 1024 * 1024) {
   });
 }
 
+const calls = new Map();
+let daily = {day:'', count:0};
+function allowCall(req) {
+  const now = Date.now();
+  const day = new Date(now).toISOString().slice(0,10);
+  if (daily.day !== day) { daily = {day,count:0}; calls.clear(); }
+  const ip = process.env.RENDER ? String(req.headers['x-forwarded-for'] || req.socket.remoteAddress).split(',').at(-1).trim() : req.socket.remoteAddress;
+  const recent = (calls.get(ip) || []).filter(t => now-t < 3600000);
+  if (recent.length >= 10 || daily.count >= Number(process.env.AI_DAILY_LIMIT || 100)) return false;
+  calls.set(ip,[...recent,now]); daily.count++; return true;
+}
+
+function validated(result, context) {
+  const score = v => Number.isFinite(v) && v >= 0 && v <= 100;
+  if (context === 'verify') {
+    return ['Appears removed','Partially removed','Still visible','New debris detected','Insufficient evidence'].includes(result.verdict)
+      && score(result.confidence) && typeof result.notes === 'string' ? result : null;
+  }
+  if (!Array.isArray(result.detections) || !['Low','Medium','High','Critical'].includes(result.severity)
+      || typeof result.ecologicalRisk !== 'string' || typeof result.recommendedAction !== 'string') return null;
+  for (const box of result.detections) {
+    if (!box || typeof box.label !== 'string' || !['Fishing Net','Plastic Bottles','Plastic Bags','Ropes & Lines','Metal & Solid Waste','Unidentified Debris','Natural Mangrove Root'].includes(box.category) || typeof box.isNatural !== 'boolean'
+      || !score(box.confidence) || !Array.isArray(box.bbox) || box.bbox.length !== 4 || !box.bbox.every(Number.isFinite)) return null;
+    const [x,y,w,h] = box.bbox.map(n => Math.max(0,Math.min(100,n)));
+    box.bbox = [x,y,Math.min(100-x,w),Math.min(100-y,h)];
+    if (!box.bbox[2] || !box.bbox[3]) return null;
+  }
+  return result;
+}
+
 async function analyzeWithVisionModel(imageBase64, context = 'single') {
   const openaiKey = process.env.OPENAI_API_KEY;
   if (!openaiKey) return null;
 
+  for (const img of [imageBase64].flat()) {
+    if (typeof img !== 'string' || img.length > 3_000_000 || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(img)) return null;
+  }
   const prompt =
     context === 'verify'
       ? 'Compare these before and after mangrove cleanup photos. Return JSON with fields: verdict (one of: "Appears removed", "Partially removed", "Still visible", "New debris detected", "Insufficient evidence"), confidence (0-100), notes (concise explanation accounting for angle/lighting/tide).'
@@ -108,7 +146,7 @@ async function analyzeWithVisionModel(imageBase64, context = 'single') {
 
   if (!resp.ok) throw new Error(`Vision API error: ${resp.status}`);
   const payload = await resp.json();
-  return JSON.parse(payload.choices?.[0]?.message?.content || '{}');
+  try { return validated(JSON.parse(payload.choices?.[0]?.message?.content || '{}'),context); } catch { return null; }
 }
 
 const server = http.createServer(async (req, res) => {
@@ -152,6 +190,8 @@ const server = http.createServer(async (req, res) => {
         id: caseId,
         createdAt: body.createdAt || new Date().toISOString(),
       };
+      const prior = reports.find(r => r.id === caseId);
+      if (prior) return sendJson(res, 200, { report: prior });
       reports.unshift(record);
       writeReports(reports);
       sendJson(res, 201, { report: record });
@@ -171,6 +211,7 @@ const server = http.createServer(async (req, res) => {
         sendJson(res, 404, { error: 'Report not found' });
         return;
       }
+      if (body.updatedAt && body.updatedAt < reports[idx].updatedAt) return sendJson(res, 200, {report:reports[idx]});
       reports[idx] = { ...reports[idx], ...body, id };
       writeReports(reports);
       sendJson(res, 200, { report: reports[idx] });
@@ -185,7 +226,7 @@ const server = http.createServer(async (req, res) => {
       const body = await readBody(req);
       const dataUrl = String(body.dataUrl || '');
       const match = dataUrl.match(/^data:image\/(png|jpeg|jpg|webp);base64,(.+)$/i);
-      if (!match) {
+      if (!match || dataUrl.length > 3_000_000) {
         sendJson(res, 400, { error: 'Invalid image data URL' });
         return;
       }
@@ -201,13 +242,14 @@ const server = http.createServer(async (req, res) => {
 
   if (url.pathname === '/api/analyze' && req.method === 'POST') {
     try {
-      const body = await readBody(req);
+      if (process.env.OPENAI_API_KEY && !allowCall(req)) return sendJson(res,429,{error:'AI call limit reached'});
+      const body = await readBody(req, 6_100_000);
       const live = await analyzeWithVisionModel(body.imageBase64, 'single');
       if (live) {
         sendJson(res, 200, { mode: 'live', result: live });
         return;
       }
-      sendJson(res, 200, { mode: 'demo', result: null });
+      sendJson(res, 200, { mode: 'unavailable', error: 'could not analyse', result: null });
     } catch (err) {
       sendJson(res, 502, { error: err instanceof Error ? err.message : 'Analysis failed' });
     }
@@ -216,13 +258,14 @@ const server = http.createServer(async (req, res) => {
 
   if (url.pathname === '/api/verify' && req.method === 'POST') {
     try {
-      const body = await readBody(req);
+      if (process.env.OPENAI_API_KEY && !allowCall(req)) return sendJson(res,429,{error:'AI call limit reached'});
+      const body = await readBody(req, 6_100_000);
       const live = await analyzeWithVisionModel([body.beforeImage, body.afterImage], 'verify');
       if (live) {
         sendJson(res, 200, { mode: 'live', result: live });
         return;
       }
-      sendJson(res, 200, { mode: 'demo', result: null });
+      sendJson(res, 200, { mode: 'unavailable', error: 'could not analyse', result: null });
     } catch (err) {
       sendJson(res, 502, { error: err instanceof Error ? err.message : 'Verification failed' });
     }
@@ -234,7 +277,7 @@ const server = http.createServer(async (req, res) => {
     const filePath = path.join(UPLOADS_DIR, safeName);
     if (fs.existsSync(filePath)) {
       const ext = path.extname(filePath).toLowerCase();
-      res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] || 'application/octet-stream' });
+      res.writeHead(200, { 'Access-Control-Allow-Origin':'*', 'Content-Type': MIME_TYPES[ext] || 'application/octet-stream' });
       fs.createReadStream(filePath).pipe(res);
       return;
     }

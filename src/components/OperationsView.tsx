@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { CLEANUP_CREWS } from '../data';
-import { compareBeforeAfterImages } from '../storage';
+import { preparePhoto, compareBeforeAfterImages } from '../storage';
 import {
   PollutionReport,
   Role,
@@ -83,7 +83,7 @@ export const OperationsView: React.FC<OperationsViewProps> = ({
       'Awaiting Verification',
       report.assignedCrew || 'Cleanup Crew',
       'crew',
-      `Uploaded after-cleanup photo. AI assessment: ${verification.verdict} (${verification.confidence}%).`,
+      verification ? `Uploaded after-cleanup photo. AI assessment: ${verification.verdict} (${verification.confidence}%).` : 'Uploaded after-cleanup photo for caretaker review.',
       { afterPhoto: afterDataUrl, verification }
     );
     onUpdateReport(next, {
@@ -96,17 +96,13 @@ export const OperationsView: React.FC<OperationsViewProps> = ({
     setVerifying(false);
   };
 
-  const handleCrewFileChange = (
+  const handleCrewFileChange = async (
     report: PollutionReport,
     e: React.ChangeEvent<HTMLInputElement>
   ) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      handleAfterPhoto(report, String(reader.result || ''));
-    };
-    reader.readAsDataURL(file);
+    try { await handleAfterPhoto(report, await preparePhoto(file)); } catch { setVerifying(false); window.alert('Could not read this photo.'); }
   };
 
   return (
@@ -202,7 +198,7 @@ export const OperationsView: React.FC<OperationsViewProps> = ({
 
               <div className="ops-media-row">
                 <div>
-                  <span className="ba-label">Before (AI Annotated)</span>
+                  <span className="ba-label">Before</span>
                   <AnnotatedImage
                     src={selected.beforePhoto}
                     alt={selected.title}
@@ -225,14 +221,14 @@ export const OperationsView: React.FC<OperationsViewProps> = ({
                 )}
               </div>
 
-              {selected.verification && (
+              {selected.afterPhoto && selected.status === 'Awaiting Verification' && (
                 <div className="verification-box">
                   <div>
-                    <strong>
-                      AI Before/After Assessment: {selected.verification.verdict} (
+                    {selected.verification ? <><strong>
+                      {selected.verification.mode === 'demo' && 'Prepared sample, not AI output. '}Before/After Assessment: {selected.verification.verdict} (
                       {selected.verification.confidence}% confidence)
                     </strong>
-                    <p>{selected.verification.notes}</p>
+                    <p>{selected.verification.notes}</p></> : <strong>Review both photos and decide whether the debris was removed.</strong>}
                   </div>
                   <div className="btn-row">
                     <button
@@ -282,7 +278,7 @@ export const OperationsView: React.FC<OperationsViewProps> = ({
 
               <div className="ops-controls-grid">
                 <label>
-                  <span>Correct AI Waste Category</span>
+                  <span>Review waste category</span>
                   <select
                     value={selected.category}
                     onChange={(e) => {
@@ -444,7 +440,7 @@ export const OperationsView: React.FC<OperationsViewProps> = ({
                 </div>
                 <h3>{r.title}</h3>
                 <p className="muted-text">
-                  {r.zone} · {r.lat.toFixed(5)}°, {r.lng.toFixed(5)}° (±{r.gpsAccuracyMeters}m)
+                  {r.zone} · {r.lat.toFixed(5)}°, {r.lng.toFixed(5)}° {r.gpsAccuracyMeters != null && `(GPS accuracy ${Math.round(r.gpsAccuracyMeters)} m)`}
                 </p>
 
                 <AnnotatedImage
@@ -498,13 +494,13 @@ export const OperationsView: React.FC<OperationsViewProps> = ({
                         />
                         {verifying ? 'Comparing…' : 'Upload After Photo'}
                       </label>
-                      <button
+                      {r.beforePhoto === '/images/before.jpg' && <button
                         type="button"
                         className="btn-secondary"
                         onClick={() => handleAfterPhoto(r, '/images/after.jpg')}
                       >
                         Demo: Use Clean After Photo
-                      </button>
+                      </button>}
                       <button
                         type="button"
                         className="btn-danger-outline"

@@ -606,12 +606,11 @@ textarea {
 .annotated-frame__img {
   display: block;
   width: 100%;
-  max-height: 320px;
-  object-fit: cover;
+  height: auto;
 }
 
 .annotated-frame--compact .annotated-frame__img {
-  max-height: 190px;
+  height: auto;
 }
 
 .annotated-frame__svg {
@@ -1255,3 +1254,5 @@ textarea {
     grid-template-columns: 1fr;
   }
 }
+
+.queue-item,.crew-card,.ops-detail,.ops-queue,.panel-card {min-width:0;overflow-wrap:anywhere}

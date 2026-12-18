@@ -1,31 +1,45 @@
-# Qurm Watch — AI-Powered Mangrove Protection
+# Qurm Watch: report it, find it, prove it's gone
 
-**From spotting pollution to proving its removal.**  
-*Tatweer Hackathon — Track 1: Environment · Team CyberSound*
+Visitors photograph debris caught in mangroves near Al Mirfa Lagoon. A caretaker assigns the patch to a crew, then compares before and after photos to decide whether the same item was removed. UAE grey mangroves (*Avicennia marina*) have thin pencil-like breathing roots called pneumatophores. The example photo illustrates a different root form.
 
-## The Problem
-Mangrove roots in Al Mirfa Lagoon (Al Dhafra) trap plastic waste, abandoned fishing nets, and synthetic ropes. Without precise geolocation, priority triage, and before-and-after verification, cleanup crews waste time searching for debris and authorities lack reliable proof that reported pollution was actually removed.
+[Live site](https://qurm-watch.onrender.com/) | [API health](https://qurm-watch-api.onrender.com/api/health). Video link pending recording.
 
-## The Solution
-Qurm Watch is a map-first environmental intelligence platform implementing a closed-loop workflow:
+## Try it in two minutes
+1. Open **Report**, select a prepared example, confirm its category and map pin, and submit. For your own photo, drag across the debris when AI is unavailable.
+2. In **Cleanups**, select the case and choose **Approve & Assign**.
+3. In **Cleanup Crew Field Mode**, start cleanup and upload the after photo. Built-in examples also offer a prepared follow-up.
+4. Return to **Caretaker Dashboard** and verify or reopen the case after comparing both photos.
+5. In **Simulation**, select **Guided demo** for a 45-second comparison.
 
-**Detect → Locate → Prioritize → Assign → Clean → Verify → Monitor**
+## What works today
+Manual marking, map pins, crew assignment, photo evidence and caretaker review work without a model. Photos are redrawn at up to 1600 pixels and local reports reference cached images by URL. An available API receives uploads and shares reports across browsers. Role selection demonstrates the handoff. There is no authentication. Use public-demo photos suitable for sharing.
 
-- **Interactive Environmental Map:** Leaflet satellite & street map of Al Mirfa Lagoon with mangrove habitat boundaries, recurring hotspot overlays, severity markers, and status filters.
-- **AI-Powered Debris Detection:** Distinguishes suspected waste (fishing nets, ropes, plastic bottles/bags, metal) from natural mangrove prop roots, with human-in-the-loop correction.
-- **Intelligent Priority System:** Scores entanglement risk, proximity to roots, severity, and time open, with caretaker override.
-- **Caretaker Dashboard & Cleanup Crew Field Mode:** Role-switched coordination, GPS navigation, habitat safety advisories, and post-cleanup photo uploads.
-- **Before-and-After AI Verification:** Side-by-side comparison assessing whether debris appears removed, partially removed, or still visible; caretaker makes final sign-off.
-- **Optional Drone Survey Mode:** Multi-frame aerial scan with explicit GPS offset safeguard (operators confirm ground pins on the map).
-- **Environmental Insights:** Real-time metrics computed directly from stored case records.
+Crew rosters, overlays, seeded cases and prepared annotations are illustrative. Live AI requires a server-side key and validated model output. The lazy-loaded simulation compares net-hours under identical debris arrivals and editable search-time assumptions.
 
-## Demo & Live AI Modes
-- **Demo Mode:** Works out of the box with clearly labeled sample detections and a 2-minute **Try a Sample Case** walkthrough—no API key required.
-- **Live Vision AI Mode:** When `OPENAI_API_KEY` is set on the backend (`server.mjs`), `/api/analyze` and `/api/verify` call the vision model server-side without exposing keys to the browser.
+## User testing
+Documented sample size: **0**. No real test notes, comparison screenshots, participant roles or measured times have been supplied. See **Evidence** for the status of each measure.
 
-## Run Locally
-```bash
-npm ci
-npm run build
-npm start   # Serves dist/ and /api/* on http://127.0.0.1:8787
-```
+## How this differs from existing tools
+Debris Tracker collects debris observations, Clean Swell records cleanup items, and Litterati uses photographed litter for data collection. Qurm Watch focuses on the handoff from a specific patch to a crew and a caretaker's review of the same item after cleanup. [Debris Tracker](https://debristracker.org/) | [Clean Swell](https://www.coastalcleanupdata.org/) | [Litterati](https://www.litterati.org/)
+
+## Who runs it and what it costs
+Team CyberSound runs the prototype. Render configuration for branch `main`:
+
+| Service | Build | Start or publish | Settings |
+| --- | --- | --- | --- |
+| Existing static site | `npm ci && npm run build` | Publish `dist` | `VITE_API_URL=https://qurm-watch-api.onrender.com` at build time |
+| Free Node web service | `npm ci && npm run build` | `npm start` | Health check `/api/health` |
+
+Free compute can sleep. Shared reports and uploads use ephemeral files and can disappear after spin-down, restart or deployment. Durable shared storage is pending. Optional model calls incur provider charges. The per-process ceilings are 10 calls per IP per hour and 100 across the service per UTC day by default. Set `AI_DAILY_LIMIT` to override the daily ceiling. [Render free service limits](https://render.com/docs/free)
+
+## Run locally
+Use Node 22.18 or later. Run `npm ci`, `npm run build`, then `npm start`. Open http://localhost:8787. Leave VITE_API_URL unset for same-origin local use. Run `node tests/model.mjs` for the deterministic model checks. GitHub Actions runs the browser journey against the production build at 1280 and 390 pixels.
+
+## AI tools used
+Codex assisted with implementation and testing. Optional image analysis uses the server-side OpenAI model specified by VISION_MODEL (default gpt-4o-mini). Set OPENAI_API_KEY only on the API service.
+
+## Team
+Team CyberSound: Abdulrahman Ahmad Drizi (leader), Clark Kevin Montemayor, Muhammad Faraj Ameer, and Faheem Abdul Azees.
+
+## Changes since Milestone 3
+Manual marking and caretaker review replace simulated upload verdicts. The prototype adds an independent sync API, resized photo uploads, illustrative labels, a seeded net-hours simulation, an Evidence page and an updated browser journey.

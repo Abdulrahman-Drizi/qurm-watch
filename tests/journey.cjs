@@ -1,113 +1,83 @@
-const {chromium} = require('playwright')
-const assert = require('node:assert/strict')
-const fs = require('node:fs')
-const path = require('node:path')
-const base=process.env.TEST_URL || 'http://127.0.0.1:4173'
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const base=process.env.TEST_URL || 'http://127.0.0.1:4173';
 async function run(){
-  const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL})
-  try {
-    const context=await browser.newContext({viewport:{width:1280,height:900}})
-    const p=await context.newPage()
-    p.setDefaultTimeout(12000)
-    const errors=[]
-    p.on('pageerror',e=>errors.push(e.message))
-    const btn=name=>p.getByRole('button',{name,exact:true})
-    const click=name=>btn(name).click()
-    const stage=name=>p.getByRole('heading',{name,exact:true}).waitFor()
-    const shot=async name=>{await p.locator('.photo img').first().evaluate(img=>img.decode());await p.screenshot({path:'docs/screenshots/'+name+'.png',fullPage:true})}
-    fs.mkdirSync('docs/screenshots',{recursive:true})
-    await p.goto(base)
-    await click('Try a sample case →')
-    await stage('Review and assign')
-    await p.getByText('Illustrative photo · Sample highlight').waitFor()
-    await shot('mapped-report')
-    await click('Hide highlight')
-    assert.equal(await p.locator('.box').count(),0)
-    await click('Show highlight')
-    await click('Assign to cleanup crew →')
-    await stage('Crew field card')
-    assert.match(await p.getByRole('link',{name:'Open in maps'}).getAttribute('href'),/24.1086,53.4808/)
-    await shot('field-card')
-    await click('Item found')
-    await click('Use sample follow-up photo')
-    await click('Submit for verification →')
-    await stage('Verify the outcome')
-    await shot('verification')
-    await click('Request another visit')
-    await p.getByLabel('Instructions for the next visit').fill('Match the channel-side angle.')
-    await click('Send to crew →')
-    await stage('Crew field card')
-    await p.getByText('Match the channel-side angle.',{exact:true}).first().waitFor()
-    await click('Couldn’t locate it')
-    await p.getByLabel('Why couldn’t you locate it?').fill('Two patches look alike.')
-    await click('Return to caretaker')
-    await stage('Review and assign')
-    await p.getByLabel('Updated viewpoint note').fill('Stand beside the footpath bend.')
-    await click('Assign to cleanup crew →')
-    await click('Item found')
-    await click('Use sample follow-up photo')
-    await click('Submit for verification →')
-    await click('Verify cleanup')
-    await stage('Cleanup verified')
-    await p.reload()
-    await stage('Cleanup verified')
-    await p.locator('summary').click()
-    assert.equal(await p.locator('article img').count(),2)
-    console.log('PASS sample review, field card, map link, revisit, clarification, verification, preserved history and refresh')
-    await p.setViewportSize({width:390,height:844})
-    await p.getByRole('link',{name:'Field station'}).click()
-    await p.getByRole('button',{name:/Report debris/}).click()
-    await p.route('https://tile.openstreetmap.org/**',r=>r.abort())
-    await p.context().clearPermissions()
-    const cdp=await context.newCDPSession(p)
-    await cdp.send('Browser.setPermission',{permission:{name:'geolocation'},setting:'denied',origin:base})
-    await click('Use my location')
-    await p.getByText(/Location unavailable or denied/).waitFor()
-    await p.getByLabel('Upload photo',{exact:true}).setInputFiles(path.resolve('public/images/before.jpg'))
-    const photo=p.locator('.photo')
-    await photo.scrollIntoViewIfNeeded()
-    async function draw(){
-      const b=await photo.boundingBox()
-      await p.mouse.move(b.x+b.width*.25,b.y+b.height*.5)
-      await p.mouse.down()
-      await p.mouse.move(b.x+b.width*.75,b.y+b.height*.9,{steps:8})
-      await p.mouse.up()
+  const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL});
+  try{
+    for(const width of [1280,390]){
+      const page=await browser.newPage({viewport:{width,height:900}});
+      const errors=[];
+      page.on('pageerror',e=>errors.push(e.message));
+      page.on('console',m=>{if(m.type()==='error') console.warn('Browser console:',m.location().url,m.text());});
+      const button=name=>page.getByRole('button',{name,exact:true});
+      const click=name=>button(name).click();
+      const title='Journey '+width;
+      await page.goto(base,{waitUntil:'domcontentloaded'});
+      await click('Report');
+      await page.locator('.sample-preset-btn').first().click();
+      await page.getByText('Prepared sample, not AI output',{exact:true}).waitFor();
+      await click('Home');
+      await click('Report');
+      await page.locator('input[type=file]').setInputFiles(path.resolve('public/images/before.jpg'));
+      await page.getByText('AI unavailable, mark the debris yourself').waitFor();
+      const img=page.locator('.annotated-frame img');
+      await img.scrollIntoViewIfNeeded();
+      const rect=await img.boundingBox();
+      await page.mouse.move(rect.x+rect.width*.2,rect.y+rect.height*.3);
+      await page.mouse.down();
+      await page.mouse.move(rect.x+rect.width*.7,rect.y+rect.height*.6);
+      await page.mouse.up();
+      await page.getByText('Marked by reporter',{exact:true}).waitFor();
+      await page.getByLabel('Report Title').fill(title);
+      await page.getByRole('button',{name:/Confirm & Set Location/}).click();
+      await click('Submit Pollution Report');
+      await page.getByText('Report Submitted',{exact:true}).waitFor();
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'report width '+width);
+      await click('Cleanups');
+      const queue=page.locator('.queue-item').filter({hasText:title});
+      await queue.click();
+      await click('Approve & Assign');
+      await click('Cleanup Crew Field Mode');
+      const card=page.locator('.crew-card').filter({hasText:title});
+      await card.getByRole('button',{name:'Start Cleanup'}).click();
+      await card.locator('input[type=file]').setInputFiles(path.resolve('public/images/after.jpg'));
+      await card.getByText('Awaiting Verification',{exact:true}).waitFor();
+      await click('Caretaker Dashboard');
+      await queue.click();
+      await page.getByText('Review both photos and decide whether the debris was removed.').waitFor();
+      fs.mkdirSync('docs/screenshots',{recursive:true});
+      await page.screenshot({path:'docs/screenshots/journey-'+width+'.png'});
+      await page.getByRole('button',{name:/Verify Removal/}).click();
+      await queue.getByText('Verified',{exact:true}).waitFor();
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'cleanups width '+width);
+      await page.reload({waitUntil:'domcontentloaded'});
+      await click('Cleanups');
+      await queue.getByText('Verified',{exact:true}).waitFor();
+      if(process.env.CHECK_SYNC){
+        await page.getByText('Live, synced',{exact:true}).waitFor();
+        const second=await browser.newPage();
+        await second.goto(base,{waitUntil:'domcontentloaded'});
+        await second.getByRole('button',{name:'Cleanups',exact:true}).click();
+        const copy=second.locator('.queue-item').filter({hasText:title});
+        await copy.getByText('Verified',{exact:true}).waitFor();
+        await copy.click();
+        const src=await second.locator('.ops-detail .annotated-frame img').getAttribute('src');
+        assert.match(src,/\/uploads\//);
+        assert.equal((await second.request.get(new URL(src,base).href)).status(),200);
+        await second.close();
+      }
+      await click('Simulation');
+      await click('Guided demo');await click('Pause');await click('Verified');await click('Root level');
+      await page.getByText('Simulation. Illustrative site and tide, not a forecast.').waitFor();
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'simulation width '+width);
+      await click('Evidence');
+      await page.getByText(/Documented field-test sample size: 0/).waitFor();
+      assert.deepEqual(errors,[]);
+      await page.close();
+      console.log('PASS report, manual marking, assign, clean, verify, reload, simulation and evidence at '+width+'px');
     }
-    await draw()
-    await p.getByText('Marked by reporter',{exact:true}).waitFor()
-    await click('Clear marking')
-    assert.equal(await p.locator('.box').count(),0)
-    await draw()
-    await p.locator('.map').click({position:{x:140,y:72}})
-    await p.getByLabel('Viewpoint note').fill('Face the channel from the footpath.')
-    await click('Submit report →')
-    await stage('Review and assign')
-    const id=new URL(p.url()).hash
-    assert.notEqual(id,'#QW-001')
-    await p.reload()
-    await stage('Review and assign')
-    await p.getByText('Marked by reporter',{exact:true}).waitFor()
-    const frac=()=>p.locator('.box').evaluate(el=>el.style.left)
-    const before=await frac()
-    await p.setViewportSize({width:700,height:900})
-    assert.equal(await frac(),before)
-    await p.setViewportSize({width:390,height:844})
-    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
-    await click('Edit marking')
-    await photo.scrollIntoViewIfNeeded()
-    await draw()
-    await click('Save marking')
-    await p.getByText('Edited by caretaker',{exact:true}).waitFor()
-    await p.getByRole('link',{name:'Field station'}).click()
-    await click('Try a sample case →')
-    p.once('dialog',d=>d.accept())
-    await click('Restart sample case')
-    await stage('Review and assign')
-    await p.goto(base+'/'+id)
-    await stage('Review and assign')
-    await p.getByText('Edited by caretaker',{exact:true}).waitFor()
-    assert.deepEqual(errors,[])
-    console.log('PASS uploaded report, denied location, manual pin, pointer marking, resize, mobile width, caretaker editing and isolated sample restart')
-  }finally{await browser.close()}
+  }finally{await browser.close();}
 }
-run().catch(e=>{console.error(e);process.exitCode=1})
+run().catch(e=>{console.error(e);process.exitCode=1;});

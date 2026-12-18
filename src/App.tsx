@@ -6,14 +6,10 @@ import { LagoonMap } from './components/LagoonMap';
 import { OperationsView } from './components/OperationsView';
 import { ReportWizard } from './components/ReportWizard';
 import { SampleWalkthrough } from './components/SampleWalkthrough';
-import { INITIAL_REPORTS } from './data';
 import { TRANSLATIONS } from './i18n';
 import {
   appendTimeline,
-  checkBackendHealth,
-  loadReports,
-  persistNewReport,
-  persistReportPatch,
+  localReports, remoteReports, syncReport,
   saveReportsLocal,
 } from './storage';
 import {
@@ -26,16 +22,19 @@ import {
   WasteCategory,
 } from './types';
 
-const NAV_TABS: NavTab[] = ['overview', 'map', 'report', 'operations', 'insights'];
+const Simulation = React.lazy(() => import('./simulation/Simulation'));
+const NAV_TABS: NavTab[] = ['overview', 'map', 'report', 'operations', 'insights','simulation','evidence'];
 const ROLES: Role[] = ['visitor', 'caretaker', 'crew', 'authority'];
 
 export function App() {
   const [tab, setTab] = useState<NavTab>('overview');
   const [role, setRole] = useState<Role>('visitor');
   const [lang, setLang] = useState<Language>('en');
-  const [reports, setReports] = useState<PollutionReport[]>(INITIAL_REPORTS);
+  const [reports, setReports] = useState<PollutionReport[]>(localReports);
   const [backendAvailable, setBackendAvailable] = useState(false);
-  const [aiMode, setAiMode] = useState<'demo' | 'live'>('demo');
+  const [syncStatus, setSyncStatus] = useState('Connecting to live sync');
+  const latest = React.useRef(reports);
+  latest.current = reports;
 
   const [selectedReportId, setSelectedReportId] = useState<string | null>(null);
   const [opsFocusId, setOpsFocusId] = useState<string | null>(null);
@@ -56,17 +55,38 @@ export function App() {
 
   useEffect(() => {
     let mounted = true;
-    (async () => {
-      const health = await checkBackendHealth();
-      if (!mounted) return;
-      setBackendAvailable(health.backendAvailable);
-      setAiMode(health.mode);
-      const loaded = await loadReports(health.backendAvailable);
-      if (mounted) setReports(loaded);
-    })();
-    return () => {
-      mounted = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const started = Date.now();
+    const poll = async () => {
+      try {
+        const remote = await remoteReports();
+        if (!mounted) return;
+        setBackendAvailable(true);
+        const merged = new Map(remote.map(report => [report.id,report]));
+        for (const local of latest.current) {
+          const other = merged.get(local.id);
+          if (!other || local.updatedAt > other.updatedAt)
+            merged.set(local.id, await syncReport(local, !!other));
+        }
+        if (!mounted) return;
+        let pending = false;
+        for (const local of latest.current) {
+          const server = merged.get(local.id);
+          if (!server || local.updatedAt > server.updatedAt) { merged.set(local.id,local); pending = true; }
+        }
+        const next = Array.from(merged.values());
+        setReports(next);
+        saveReportsLocal(next);
+        setSyncStatus(pending ? 'This device only' : 'Live, synced');
+      } catch {
+        if (!mounted) return;
+        setBackendAvailable(false);
+        setSyncStatus(Date.now()-started < 90000 ? 'Connecting to live sync' : 'This device only');
+      }
+      if (mounted) timer = setTimeout(poll, 4000);
     };
+    poll();
+    return () => { mounted = false; clearTimeout(timer); };
   }, []);
 
   const filteredReports = useMemo(() => {
@@ -98,19 +118,19 @@ export function App() {
       saveReportsLocal(next);
       return next;
     });
-    persistNewReport(newReport, backendAvailable);
+    setSyncStatus('This device only');
   };
 
   const handleUpdateReport = (
     updated: PollutionReport,
-    patch: Partial<PollutionReport>
+    _patch: Partial<PollutionReport>
   ) => {
     setReports((prev) => {
       const next = prev.map((r) => (r.id === updated.id ? updated : r));
       saveReportsLocal(next);
       return next;
     });
-    persistReportPatch(updated.id, patch, backendAvailable);
+    setSyncStatus('This device only');
   };
 
   const verifiedCount = reports.filter((r) => r.status === 'Verified').length;
@@ -130,7 +150,7 @@ export function App() {
               <strong>{t.brand}</strong>
               <span className="hackathon-chip">{t.hackathonBadge}</span>
             </div>
-            <span className="brand-sub">{t.tagline}</span>
+            <span className="brand-sub">{syncStatus}</span>
           </div>
         </div>
 
@@ -207,7 +227,7 @@ export function App() {
                   </button>
                 </div>
                 <div className="btn-row" style={{ fontSize: '0.85rem', color: 'var(--muted)' }}>
-                  <span><strong>{reports.length}</strong> Reports</span>
+                  <span><strong>{reports.length}</strong> Reports (includes illustrative cases)</span>
                   <span>·</span>
                   <span><strong>{activeCount}</strong> Active</span>
                   <span>·</span>
@@ -352,6 +372,10 @@ export function App() {
           />
         )}
 
+        {tab === 'simulation' && <React.Suspense fallback={<p>Loading simulation...</p>}><Simulation/></React.Suspense>}
+        {tab === 'evidence' && <section className="panel-card"><h2>Evidence</h2><p>Documented field-test sample size: 0. No participant notes or comparison screenshots supplied yet.</p>
+          <table><caption>Field test record</caption><tbody>{['Tester roles and tasks','Median search time with Qurm Watch','Median search time without Qurm Watch','What confused testers','Changes and before/after screenshots'].map(row=><tr key={row}><th scope="row">{row}</th><td>Awaiting field notes</td></tr>)}</tbody></table>
+          <h3>Prototype scope</h3><table><tbody><tr><th>Works today</th><td>Photo reporting, manual marks, crew assignment and caretaker review.</td></tr><tr><th>Simulated</th><td>Lagoon, tide, debris arrivals, crew search times and sample cases.</td></tr><tr><th>Not built yet</th><td>Measured tide forecasts and authenticated crew dispatch.</td></tr></tbody></table></section>}
         {tab === 'insights' && <InsightsView reports={reports} />}
       </main>
 

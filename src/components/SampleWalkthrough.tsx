@@ -18,7 +18,7 @@ const STEPS: Array<{
   {
     num: 1,
     title: 'Visitor: Spot & Report Fishing Net',
-    desc: 'Open Report Pollution, click "Entangled Fishing Net in Mangrove Roots" (Demo), inspect AI bounding boxes, and submit.',
+    desc: 'Open Report Pollution, click "Entangled Fishing Net in Mangrove Roots" (Demo), inspect the prepared sample boxes, and submit.',
     actionLabel: 'Go to Report Wizard →',
     tab: 'report',
     role: 'visitor',
@@ -26,7 +26,7 @@ const STEPS: Array<{
   {
     num: 2,
     title: 'Caretaker: Prioritize & Assign Crew',
-    desc: 'Switch to Caretaker Dashboard, select your new case, review AI detection, and click "Approve & Assign".',
+    desc: 'Switch to Caretaker Dashboard, select your new case, review the marked photo, and click "Approve & Assign".',
     actionLabel: 'Open Caretaker Queue →',
     tab: 'operations',
     role: 'caretaker',
@@ -34,7 +34,7 @@ const STEPS: Array<{
   {
     num: 3,
     title: 'Cleanup Crew: Upload After Photo',
-    desc: 'Switch to Cleanup Crew Field Mode and click "Demo: Use Clean After Photo" to trigger Before/After AI comparison.',
+    desc: 'Switch to Cleanup Crew Field Mode and click "Demo: Use Clean After Photo" to submit the example for caretaker review.',
     actionLabel: 'Open Crew Field Mode →',
     tab: 'operations',
     role: 'crew',

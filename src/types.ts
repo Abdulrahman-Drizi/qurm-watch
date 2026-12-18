@@ -5,6 +5,8 @@ export type NavTab =
   | 'map'
   | 'report'
   | 'operations'
+  | 'simulation'
+  | 'evidence'
   | 'drone'
   | 'insights';
 
@@ -44,7 +46,7 @@ export interface DetectionBox {
   id: string;
   label: string;
   category: WasteCategory | 'Natural Mangrove Root';
-  confidence: number;
+  confidence?: number;
   /** Percentage coordinates [x, y, width, height] from 0..100 */
   bbox: [number, number, number, number];
   isNatural: boolean;
@@ -73,7 +75,7 @@ export interface PollutionReport {
   zone: string;
   lat: number;
   lng: number;
-  gpsAccuracyMeters: number;
+  gpsAccuracyMeters?: number;
   category: WasteCategory;
   severity: Severity;
   priorityScore: number;
@@ -88,8 +90,8 @@ export interface PollutionReport {
   verifiedAt?: string;
   beforePhoto: string;
   afterPhoto?: string;
-  aiMode: 'demo' | 'live';
-  aiConfidence: number;
+  aiMode: 'demo' | 'live' | 'manual';
+  aiConfidence?: number;
   aiCorrected: boolean;
   ecologicalRisk: string;
   recommendedAction: string;

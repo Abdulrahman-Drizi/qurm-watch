@@ -62,8 +62,7 @@ export const InsightsView: React.FC<InsightsViewProps> = ({ reports }) => {
         <div>
           <h2>Environmental Intelligence — Al Mirfa Lagoon</h2>
           <p className="muted-text">
-            All metrics below are computed directly from stored case records. No synthetic carbon or
-            weight estimates are fabricated.
+            Totals include illustrative sample cases. They describe reports on this device.
           </p>
         </div>
       </div>
@@ -72,7 +71,7 @@ export const InsightsView: React.FC<InsightsViewProps> = ({ reports }) => {
         <div className="panel-card kpi-card">
           <span>Total Pollution Reports</span>
           <strong>{analytics.total}</strong>
-          <small>Tracked in shared database</small>
+          <small>Includes illustrative sample reports</small>
         </div>
         <div className="panel-card kpi-card">
           <span>Verified Cleanups</span>
@@ -113,7 +112,7 @@ export const InsightsView: React.FC<InsightsViewProps> = ({ reports }) => {
         </div>
 
         <div className="panel-card">
-          <h3>Recurring Pollution Hotspots</h3>
+          <h3>Reported zones (includes illustrative cases)</h3>
           <div className="bar-chart">
             {analytics.zoneRows.map(([zone, count]) => (
               <div key={zone} className="bar-row">

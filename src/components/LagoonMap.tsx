@@ -184,8 +184,10 @@ export const LagoonMap: React.FC<LagoonMapProps> = ({
         fillOpacity: 0.95,
       });
 
+      const label = document.createElement('span');
+      label.textContent = [report.id, report.category, report.status, 'Priority '+report.priorityScore+'/100'].join(' / ');
       marker.bindTooltip(
-        `<strong>${report.id}</strong> · ${report.category}<br/>${report.status} · Priority ${report.priorityScore}/100`,
+        label,
         { direction: 'top', offset: [0, -8] }
       );
 
@@ -241,14 +243,14 @@ export const LagoonMap: React.FC<LagoonMapProps> = ({
           className={`map-pill ${showHabitats ? 'is-active' : ''}`}
           onClick={() => setShowHabitats((v) => !v)}
         >
-          Mangrove Zones
+          Illustrative mangrove zones
         </button>
         <button
           type="button"
           className={`map-pill ${showHotspots ? 'is-active' : ''}`}
           onClick={() => setShowHotspots((v) => !v)}
         >
-          Hotspots
+          Illustrative hotspots
         </button>
         <button
           type="button"

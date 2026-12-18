@@ -31,8 +31,7 @@ export const CaseDrawer: React.FC<CaseDrawerProps> = ({
             </div>
             <h3>{report.title}</h3>
             <p className="muted-text">
-              {report.zone} · {report.lat.toFixed(5)}° N, {report.lng.toFixed(5)}° E (±
-              {report.gpsAccuracyMeters}m)
+              {report.zone} · {report.lat.toFixed(5)}° N, {report.lng.toFixed(5)}° E {report.gpsAccuracyMeters != null && `(GPS accuracy ${Math.round(report.gpsAccuracyMeters)} m)`}
             </p>
           </div>
           <button type="button" className="icon-btn" onClick={onClose} aria-label="Close">
@@ -43,10 +42,9 @@ export const CaseDrawer: React.FC<CaseDrawerProps> = ({
         <div className="case-drawer__body">
           <div className="drawer-section">
             <div className="section-label-row">
-              <span>AI Visual Detection</span>
+              <span>Photo annotations</span>
               <span className="mode-pill">
-                {report.aiMode === 'live' ? 'Live Vision AI' : 'Demo Sample AI'} ·{' '}
-                {report.aiConfidence}% conf.
+                {report.aiMode === 'live' ? 'Live Vision AI' : report.beforePhoto === '/images/before.jpg' ? 'Prepared sample, not AI output' : 'Reporter review'}
               </span>
             </div>
             <AnnotatedImage
@@ -74,7 +72,7 @@ export const CaseDrawer: React.FC<CaseDrawerProps> = ({
                 <span>Before &amp; After Verification</span>
                 {report.verification && (
                   <span className="verdict-pill">
-                    {report.verification.verdict} ({report.verification.confidence}%)
+                    {report.verification.mode === 'demo' && 'Prepared sample, not AI output. '}{report.verification.verdict} ({report.verification.confidence}%)
                   </span>
                 )}
               </div>
