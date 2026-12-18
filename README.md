@@ -23,7 +23,7 @@ Documented sample size: **0**. No real test notes, comparison screenshots, parti
 Debris Tracker collects debris observations, Clean Swell records cleanup items, and Litterati uses photographed litter for data collection. Qurm Watch focuses on the handoff from a specific patch to a crew and a caretaker's review of the same item after cleanup. [Debris Tracker](https://debristracker.org/) | [Clean Swell](https://www.coastalcleanupdata.org/) | [Litterati](https://www.litterati.org/)
 
 ## Who runs it and what it costs
-Team CyberSound runs the prototype. Render configuration for branch `main`:
+Team CyberSound runs the prototype. The API deploys `main`. The existing static site deploys `recreate-v2`, which must be fast-forwarded to the tested release commit to publish frontend changes. Render settings:
 
 | Service | Build | Start or publish | Settings |
 | --- | --- | --- | --- |
