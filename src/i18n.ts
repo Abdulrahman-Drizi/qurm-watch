@@ -13,6 +13,8 @@ export const TRANSLATIONS: Record<
     liveMode: string;
     reportCta: string;
     alMirfa: string;
+    more: string;
+    less: string;
   }
 > = {
   en: {
@@ -38,6 +40,8 @@ export const TRANSLATIONS: Record<
     liveMode: 'Live Vision AI',
     reportCta: 'Report Debris',
     alMirfa: 'Al Mirfa Mangrove Reserve, Al Dhafra',
+    more: 'More',
+    less: 'Less',
   },
   ar: {
     brand: 'مراقب القرم',
@@ -62,5 +66,7 @@ export const TRANSLATIONS: Record<
     liveMode: 'ذكاء اصطناعي مباشر',
     reportCta: 'إبلاغ عن مخلفات',
     alMirfa: 'محمية قرم المرفأ، الظفرة',
+    more: 'المزيد',
+    less: 'أقل',
   },
 };

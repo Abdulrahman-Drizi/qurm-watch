@@ -8,6 +8,7 @@ import {
   WasteCategory,
 } from '../types';
 import { AnnotatedImage } from './AnnotatedImage';
+import { CaseSteps } from './CaseSteps';
 
 interface OperationsViewProps {
   reports: PollutionReport[];
@@ -199,6 +200,8 @@ export const OperationsView: React.FC<OperationsViewProps> = ({
                   {selected.priorityOverride || selected.severity} · {selected.priorityScore}/100
                 </span>
               </div>
+
+              <CaseSteps status={selected.status} />
 
               <div className="ops-media-row">
                 <div>
@@ -448,6 +451,7 @@ export const OperationsView: React.FC<OperationsViewProps> = ({
                   <span className="status-badge">{r.status}</span>
                 </div>
                 <h3>{r.title}</h3>
+                <CaseSteps status={r.status} />
                 <p className="muted-text">
                   {r.zone} · {r.lat.toFixed(5)}°, {r.lng.toFixed(5)}° {r.gpsAccuracyMeters != null && `(GPS accuracy ${Math.round(r.gpsAccuracyMeters)} m)`}
                 </p>

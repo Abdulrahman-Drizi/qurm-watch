@@ -20,6 +20,7 @@ async function run(){
       await page.locator('.sample-preset-btn').first().click();
       await page.getByText('Prepared sample, not AI output',{exact:true}).waitFor();
       await page.getByText(/Potential entanglement risk for roots and wildlife/).waitFor();
+      await click('More');
       await click('Live cases');
       await click('Report');
       await page.locator('input[type=file]').setInputFiles(path.resolve('public/images/before.jpg'));
@@ -110,8 +111,9 @@ async function run(){
       await button('Open live workflow').waitFor();
       await page.getByText('Simulation. Illustrative site and tide, not a forecast.').waitFor();
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'simulation width '+width);
+      await click('More');
       await click('Evidence');
-      await page.getByText(/Documented field-test sample size: 0/).waitFor();
+      await page.getByText(/Timed field tests: 0/).waitFor();
       assert.deepEqual(errors,[]);
       await page.close();
       console.log('PASS report, manual marking, assign, clean, verify, reload, simulation and evidence at '+width+'px');

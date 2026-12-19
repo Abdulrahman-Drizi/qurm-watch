@@ -1262,3 +1262,24 @@ textarea {
   position:fixed;inset:60px 0 0;margin:0;padding:2rem;color:white;
   background:linear-gradient(#132c3566,transparent),url('/images/lagoon-overview.jpg') center/cover;
 }
+
+/* Changes after the user tests: fewer menu items, and a visible next step on every case. */
+.nav-more {text-decoration:underline;text-underline-offset:3px}
+.case-steps {margin:12px 0;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--surface-alt)}
+.case-steps ol {display:flex;gap:4px;margin:0;padding:0;list-style:none}
+.case-steps li {flex:1;min-width:0;padding-top:6px;border-top:4px solid #cbd5d1;font-size:.72rem;line-height:1.25;color:var(--muted);overflow-wrap:normal}
+.case-steps li.is-done {border-color:var(--teal)}
+.case-steps li.is-now {border-color:#d97706;color:var(--text);font-weight:700}
+.case-steps p {margin:10px 0 0;font-size:.88rem}
+@media(max-width:720px){
+  .topbar {padding:8px 10px;gap:6px}
+  .main-nav {order:3;width:100%;gap:2px}
+  .main-nav .nav-link {flex:1 0 auto;padding:9px 6px;font-size:.82rem}
+  .hackathon-chip {display:none}
+  .role-select {max-width:118px}
+  .app-shell--simulation .main-nav {flex-wrap:wrap}
+  .station {display:none}
+  .kpi-strip {display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%}
+  .kpi-mini {min-width:0;padding:8px}
+  .kpi-mini span {font-size:.68rem;line-height:1.2}
+}
