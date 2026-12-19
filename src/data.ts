@@ -1,7 +1,9 @@
 import samples from './sample-reports.json';
 import { PollutionReport, SamplePreset, Severity, WasteCategory } from './types';
 
-export const AL_MIRFA_CENTER: [number, number] = [24.1018, 53.4888];
+/** Mangroves in the sheltered lagoon east of Al Mirfa town. */
+export const AL_MIRFA_CENTER: [number, number] = [24.09014, 53.52999];
+export const AL_MIRFA_ZOOM = 16;
 
 export const CLEANUP_CREWS = [
   'Illustrative Crew A',
@@ -10,38 +12,34 @@ export const CLEANUP_CREWS = [
   'Illustrative Crew D',
 ];
 
+/** Outlines traced by hand over the satellite view. They are not survey boundaries. */
 export const MANGROVE_HABITAT_ZONES: Array<{
   name: string;
-  protectionLevel: string;
+  note: string;
   coords: [number, number][];
 }> = [
   {
-    name: 'Illustrative: Al Mirfa West Mangrove Belt (Protected)',
-    protectionLevel: 'Core Nursery Zone',
+    name: 'Illustrative: lagoon mangroves',
+    note: 'Traced from satellite view, not a survey',
     coords: [
-      [24.1062, 53.4795],
-      [24.1088, 53.4865],
-      [24.1045, 53.4912],
-      [24.0998, 53.4872],
-      [24.1012, 53.4804],
-    ],
-  },
-  {
-    name: 'Illustrative: East Tidal Channel & Pneumatophore Flats',
-    protectionLevel: 'Sensitive Habitat',
-    coords: [
-      [24.1036, 53.4922],
-      [24.1064, 53.4988],
-      [24.1002, 53.5015],
-      [24.0972, 53.4951],
+      [24.09102, 53.52688],
+      [24.09107, 53.52892],
+      [24.09176, 53.52999],
+      [24.09176, 53.53171],
+      [24.09102, 53.53289],
+      [24.09004, 53.53278],
+      [24.08941, 53.5323],
+      [24.08921, 53.52967],
+      [24.08921, 53.52784],
+      [24.0896, 53.52672],
     ],
   },
 ];
 
 export const HOTSPOT_ZONES = [
-  { name: 'Illustrative: West Channel Inlet', lat: 24.1041, lng: 53.4842, radius: 190 },
-  { name: 'Illustrative: Fisherman’s Pier Edge', lat: 24.1006, lng: 53.4936, radius: 165 },
-  { name: 'Illustrative: East Tidal Bend', lat: 24.1029, lng: 53.4968, radius: 140 },
+  { name: 'Illustrative: West Channel Inlet', lat: 24.09088, lng: 53.52806, radius: 45 },
+  { name: 'Illustrative: South Mangrove Edge', lat: 24.0895, lng: 53.53096, radius: 45 },
+  { name: 'Illustrative: East Tidal Bend', lat: 24.09073, lng: 53.53278, radius: 40 },
 ];
 
 export function calculatePriorityScore(params: {
@@ -98,65 +96,24 @@ export function calculatePriorityScore(params: {
 export const SAMPLE_PRESETS: SamplePreset[] = [
   {
     id: 'sample-ghost-net',
-    name: 'Entangled Fishing Net in Mangrove Roots',
-    subtitle: 'Flagship Hackathon Case · Includes matching Before & After evidence',
+    name: 'Fishing net caught on a mangrove root',
     image: '/images/before.jpg',
-    afterImage: '/images/after.jpg',
-    lat: 24.1038,
-    lng: 53.4851,
+    lat: 24.08988,
+    lng: 53.52993,
     zone: 'Illustrative: West Channel Inlet',
     category: 'Fishing Net',
-    severity: 'Critical',
-    aiConfidence: 93,
+    severity: 'High',
     ecologicalRisk:
-      'Ghost net wrapped around Avicennia marina pencil-like breathing roots (pneumatophores); high risk of trapping juvenile fish, crabs, and shorebirds during high tide.',
-    recommendedAction:
-      'Dispatch trained coastal crew at low tide with line-cutters to untangle without snapping aerial roots.',
+      'Nets caught on mangrove roots can trap fish, crabs and shorebirds when the tide returns.',
+    recommendedAction: 'Visit at low tide and cut the net free without breaking roots.',
     description:
-      'Abandoned monofilament fishing net snagged tightly across mangrove roots along the shallow west channel.',
+      'Stand on the sand, water on your left. Find the bent grey root: the orange net hangs on it.',
     detections: [
       {
         id: 'det-1',
-        label: 'Abandoned Fishing Net',
+        label: 'Fishing net',
         category: 'Fishing Net',
-        confidence: 93,
-        bbox: [22, 34, 48, 38],
-        isNatural: false,
-      },
-      {
-        id: 'det-2',
-        label: 'Illustrative mangrove roots (Natural — Excluded)',
-        category: 'Natural Mangrove Root',
-        confidence: 96,
-        bbox: [10, 12, 30, 52],
-        isNatural: true,
-      },
-    ],
-  },
-  {
-    id: 'sample-bottles-channel',
-    name: 'Clustered Plastic Bottles at Tidal Line',
-    subtitle: 'High-tide accumulation along eastern boardwalk',
-    image: '/images/before.jpg',
-    afterImage: '/images/after.jpg',
-    lat: 24.1011,
-    lng: 53.4944,
-    zone: 'Illustrative: Fisherman’s Pier Edge',
-    category: 'Plastic Bottles',
-    severity: 'Medium',
-    aiConfidence: 88,
-    ecologicalRisk:
-      'UV degradation breaks PET bottles into microplastics inside tidal sediment.',
-    recommendedAction:
-      'Schedule routine shoreline sweep with grabbers and mesh collection sacks.',
-    description: 'Accumulation of beverage bottles washed into the eastern tidal pocket.',
-    detections: [
-      {
-        id: 'det-b1',
-        label: 'Plastic Beverage Containers',
-        category: 'Plastic Bottles',
-        confidence: 88,
-        bbox: [28, 42, 36, 30],
+        bbox: [27, 50, 55, 46],
         isNatural: false,
       },
     ],

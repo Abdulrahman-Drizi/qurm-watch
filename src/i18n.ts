@@ -25,7 +25,6 @@ export const TRANSLATIONS: Record<
       report: 'Report',
       operations: 'Cleanups',
       simulation: 'Simulation', evidence: 'Evidence',
-      drone: 'Drone',
       insights: 'Insights',
     },
     roles: {
@@ -50,7 +49,6 @@ export const TRANSLATIONS: Record<
       report: 'الإبلاغ عن تلوث',
       operations: 'عمليات التنظيف',
       simulation: 'Simulation', evidence: 'Evidence',
-      drone: 'مسوحات الدرون',
       insights: 'المؤشرات البيئية',
     },
     roles: {

@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { CaseDrawer } from './components/CaseDrawer';
-import { DroneSurveyView } from './components/DroneSurveyView';
 import { InsightsView } from './components/InsightsView';
 import { LagoonMap } from './components/LagoonMap';
 import { OperationsView } from './components/OperationsView';
@@ -229,9 +228,9 @@ export function App() {
                 <div className="btn-row" style={{ fontSize: '0.85rem', color: 'var(--muted)' }}>
                   <span><strong>{reports.length}</strong> Reports (includes illustrative cases)</span>
                   <span>·</span>
-                  <span><strong>{activeCount}</strong> Active</span>
+                  <span style={{ whiteSpace: 'nowrap' }}><strong>{activeCount}</strong> Active</span>
                   <span>·</span>
-                  <span><strong>{verifiedCount}</strong> Verified</span>
+                  <span style={{ whiteSpace: 'nowrap' }}><strong>{verifiedCount}</strong> Verified</span>
                 </div>
               </div>
               <div style={{ height: 'calc(100vh - 190px)', minHeight: 420, borderRadius: 12, overflow: 'hidden' }}>
@@ -357,18 +356,6 @@ export function App() {
             focusedReportId={opsFocusId}
             onUpdateReport={handleUpdateReport}
             appendTimeline={appendTimeline}
-          />
-        )}
-
-        {tab === 'drone' && (
-          <DroneSurveyView
-            reports={reports}
-            backendAvailable={backendAvailable}
-            onCreateReport={handleCreateReport}
-            onViewReport={(id) => {
-              setSelectedReportId(id);
-              setTab('map');
-            }}
           />
         )}
 

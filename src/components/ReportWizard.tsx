@@ -53,8 +53,8 @@ export const ReportWizard: React.FC<ReportWizardProps> = ({
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [zone, setZone] = useState('Illustrative: West Channel Inlet');
-  const [lat, setLat] = useState(AL_MIRFA_CENTER[0] + 0.0018);
-  const [lng, setLng] = useState(AL_MIRFA_CENTER[1] - 0.0032);
+  const [lat, setLat] = useState(AL_MIRFA_CENTER[0]);
+  const [lng, setLng] = useState(AL_MIRFA_CENTER[1]);
   const [accuracy, setAccuracy] = useState<number>();
   const [gpsStatus, setGpsStatus] = useState('Choose a map pin');
   const [reporterName, setReporterName] = useState('Visitor Report');
@@ -114,7 +114,7 @@ export const ReportWizard: React.FC<ReportWizardProps> = ({
       setAiMode('demo');
       setCategory(preset.category);
       setSeverity(preset.severity);
-      setAiConfidence(preset.aiConfidence);
+      setAiConfidence(undefined);
       setDetections(preset.detections);
       setEcologicalRisk(preset.ecologicalRisk);
       setRecommendedAction(preset.recommendedAction);
@@ -209,7 +209,7 @@ export const ReportWizard: React.FC<ReportWizardProps> = ({
         <h2>Case {submittedId} is now live</h2>
         <p className="muted-text">
           Your report has been added to the shared Al Mirfa Lagoon map and queued in the
-          Caretaker Operations dashboard with an intelligent priority score of{' '}
+          Caretaker Operations dashboard with a rule-based priority score of{' '}
           <strong>{priorityPreview.score}/100</strong>.
         </p>
         <div className="btn-row">
@@ -241,10 +241,10 @@ export const ReportWizard: React.FC<ReportWizardProps> = ({
       <div className="panel-card">
         <div className="wizard-steps">
           <span className={step === 1 ? 'is-current' : step > 1 ? 'is-done' : ''}>
-            1. Photo &amp; AI Scan
+            1. Photo
           </span>
           <span className={step === 2 ? 'is-current' : step > 2 ? 'is-done' : ''}>
-            2. Review &amp; Correct
+            2. Mark &amp; Describe
           </span>
           <span className={step === 3 ? 'is-current' : ''}>
             3. Pin Location &amp; Submit
@@ -265,12 +265,12 @@ export const ReportWizard: React.FC<ReportWizardProps> = ({
                 disabled={analyzing} capture="environment"
                 onChange={handleFileUpload}
               />
-              <strong>{analyzing ? 'Analyzing photograph…' : 'Take Photo or Upload Image'}</strong>
+              <strong>{analyzing ? 'Preparing photo…' : 'Take Photo or Upload Image'}</strong>
               <span>Supports JPG, PNG, WebP · Smartphone or Camera</span>
             </label>
 
             <div className="divider-label">
-              <span>Or Try Demo Mode Sample Case (No API Key Required)</span>
+              <span>Or try a prepared sample</span>
             </div>
 
             <div className="sample-preset-grid">
@@ -349,7 +349,7 @@ export const ReportWizard: React.FC<ReportWizardProps> = ({
                   type="text"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder="e.g., Fishing net tangled on west channel roots"
+                  placeholder="e.g., Fishing net on bent root"
                 />
               </label>
 
@@ -419,7 +419,7 @@ export const ReportWizard: React.FC<ReportWizardProps> = ({
                 <span>Lagoon Zone</span>
                 <select value={zone} onChange={(e) => setZone(e.target.value)}>
                   <option>Illustrative: West Channel Inlet</option>
-                  <option>Illustrative: Fisherman’s Pier Edge</option>
+                  <option>Illustrative: South Mangrove Edge</option>
                   <option>Illustrative: East Tidal Bend</option>
                   <option>Illustrative: North Lagoon Inlet</option>
                 </select>

@@ -7,7 +7,6 @@ export type NavTab =
   | 'operations'
   | 'simulation'
   | 'evidence'
-  | 'drone'
   | 'insights';
 
 export type Language = 'en' | 'ar';
@@ -105,15 +104,12 @@ export interface PollutionReport {
 export interface SamplePreset {
   id: string;
   name: string;
-  subtitle: string;
   image: string;
-  afterImage: string;
   lat: number;
   lng: number;
   zone: string;
   category: WasteCategory;
   severity: Severity;
-  aiConfidence: number;
   ecologicalRisk: string;
   recommendedAction: string;
   description: string;

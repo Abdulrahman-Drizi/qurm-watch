@@ -10,7 +10,7 @@ import {
   WasteCategory,
 } from './types';
 
-const STORAGE_KEY = 'qurm-watch-v2-reports';
+const STORAGE_KEY = 'qurm-watch-v3-reports';
 
 export const apiUrl = (path: string) => (import.meta.env.VITE_API_URL || '').replace(/\/$/, '') + path;
 
@@ -19,7 +19,8 @@ export async function remoteReports(): Promise<PollutionReport[]> {
   if (!response.ok) throw new Error('Sync unavailable');
   const {reports} = await response.json();
   if (!Array.isArray(reports)) throw new Error('Invalid report list');
-  return reports.map(normalizeReport);
+  // Older releases seeded five samples that reused one photo. Ignore any still held by the server.
+  return reports.filter(report => !/^QW-2026-00[1-5]$/.test(report.id)).map(normalizeReport);
 }
 
 export function localReports(): PollutionReport[] {
@@ -121,7 +122,8 @@ export function findPotentialDuplicates(
       return false;
     }
     const dist = haversineMeters(lat, lng, r.lat, r.lng);
-    return dist < 140 && r.category === category;
+    // About the error of a phone GPS fix. A wider radius flags separate items as duplicates.
+    return dist < 30 && r.category === category;
   });
 }
 

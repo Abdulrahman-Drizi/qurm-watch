@@ -18,7 +18,7 @@ const STEPS: Array<{
   {
     num: 1,
     title: 'Visitor: Spot & Report Fishing Net',
-    desc: 'Open Report Pollution, click "Entangled Fishing Net in Mangrove Roots" (Demo), inspect the prepared sample boxes, and submit.',
+    desc: 'Open Report Pollution, choose "Fishing net caught on a mangrove root", inspect the marked photo, and submit.',
     actionLabel: 'Go to Report Wizard →',
     tab: 'report',
     role: 'visitor',

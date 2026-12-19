@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AL_MIRFA_CENTER, HOTSPOT_ZONES, MANGROVE_HABITAT_ZONES } from '../data';
+import { AL_MIRFA_CENTER, AL_MIRFA_ZOOM, HOTSPOT_ZONES, MANGROVE_HABITAT_ZONES } from '../data';
 import { PollutionReport, Severity } from '../types';
 
 declare global {
@@ -52,8 +52,9 @@ export const LagoonMap: React.FC<LagoonMapProps> = ({
     const L = window.L;
 
     const map = L.map(containerRef.current, {
-      center: AL_MIRFA_CENTER,
-      zoom: 14,
+      // Reopening the picker keeps the reporter's pin in view.
+      center: pickLocation ? [pickLocation.lat, pickLocation.lng] : AL_MIRFA_CENTER,
+      zoom: AL_MIRFA_ZOOM,
       zoomControl: false,
     });
 
@@ -86,7 +87,7 @@ export const LagoonMap: React.FC<LagoonMapProps> = ({
         fillColor: '#10b981',
         fillOpacity: 0.14,
       })
-        .bindTooltip(`${zone.name} (${zone.protectionLevel})`, { sticky: true })
+        .bindTooltip(`${zone.name} (${zone.note})`, { sticky: true })
         .addTo(habitats);
     });
 
@@ -215,6 +216,9 @@ export const LagoonMap: React.FC<LagoonMapProps> = ({
       })
         .bindTooltip('Selected Report Pin', { permanent: true, direction: 'top', offset: [0, -8] })
         .addTo(layers.picker);
+      // GPS can place the pin outside the current view.
+      const here: [number, number] = [pickLocation.lat, pickLocation.lng];
+      if (!mapRef.current.getBounds().contains(here)) mapRef.current.setView(here, AL_MIRFA_ZOOM);
     }
   }, [pickLocation]);
 
@@ -255,9 +259,9 @@ export const LagoonMap: React.FC<LagoonMapProps> = ({
         <button
           type="button"
           className="map-pill"
-          onClick={() => mapRef.current?.setView(AL_MIRFA_CENTER, 14)}
+          onClick={() => mapRef.current?.setView(AL_MIRFA_CENTER, AL_MIRFA_ZOOM)}
         >
-          Reset Al Mirfa
+          Reset to lagoon
         </button>
       </div>
 
