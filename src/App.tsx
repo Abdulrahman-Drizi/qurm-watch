@@ -377,7 +377,7 @@ export function App() {
           </React.Suspense>
         )}
         {tab === 'evidence' && <section className="panel-card"><h2>Evidence</h2><p>Two people tried the app and sent feedback. Timed field tests: 0.</p>
-          <h3>What users told us</h3><p>One is a student at Al Ain University. The other did not give a role. They have not tried the version with these changes.</p>
+          <h3>What users told us</h3><p>Both are university students, one of them at Al Ain University. They have not tried the version with these changes.</p>
           <table><thead><tr><th scope="col">What confused them</th><th scope="col">What we changed</th></tr></thead><tbody>
             <tr><td>Navigation was difficult</td><td>The menu went from seven items to four, plus More.</td></tr>
             <tr><td>The interface felt cluttered</td><td>The header and case counts take less space on phones.</td></tr>
