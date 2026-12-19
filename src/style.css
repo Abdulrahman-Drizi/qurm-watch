@@ -551,6 +551,8 @@ textarea {
 .corrected-tag {
   font-size: 0.72rem;
   font-weight: 700;
+  flex-shrink: 0;
+  white-space: nowrap;
   padding: 2px 8px;
   border-radius: 999px;
 }

@@ -68,7 +68,7 @@ export const AnnotatedImage: React.FC<AnnotatedImageProps> = ({
                 <rect
                   x={x}
                   y={Math.max(0, y - 5.2)}
-                  width={Math.min(100 - x, Math.max(24, box.label.length * 1.45))}
+                  width={Math.min(100 - x, Math.max(24, box.label.length * 1.85))}
                   height={5.2}
                   fill={box.isNatural ? '#065f46' : '#92400e'}
                   rx={0.8}
