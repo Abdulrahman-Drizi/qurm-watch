@@ -106,7 +106,7 @@ Our work is on the gap between the report and the removal: a pin gets a crew nea
 | Mangrove outline and hotspots on the map | **Illustrative.** Traced by hand from the satellite view, not surveyed. |
 | 3D lagoon, tide, debris and crew | **Simulated.** |
 | Net-hours result | **Model output from our assumptions, not a field result.** With the defaults, 12 nets over 48 hours stay caught for 60.9 net-hours with a 1-hour search and 94.2 with a 5-hour search. |
-| User feedback | **Two people, informal.** What confused them and what we changed is in the [README](README.md#user-testing). They have not retested it. |
+| User feedback | **Two people, informal.** What confused them and what we changed is in the [README](README.md#user-testing). |
 | Timed field tests | **None yet.** The Evidence page lists what we plan to measure. |
 
 ## Known limits

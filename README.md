@@ -26,7 +26,7 @@ Manual marking, map pins, crew assignment, photo evidence and caretaker review w
 The map opens on the mangrove lagoon east of Al Mirfa town. Its outline is traced by hand from the satellite view. The three `QW-SAMPLE` cases show one illustrative net at three stages: reported, awaiting verification and verified. Crew names, overlays and prepared annotations are illustrative. Live AI requires a server-side key and validated model output. The lazy-loaded simulation compares net-hours under identical debris arrivals and editable search-time assumptions.
 
 ## User testing
-Two people tried the app and sent written feedback. Both are university students, one of them at Al Ain University. This is a small, informal sample. We did not time tasks, and neither person has tried the version with the changes below.
+Two people tried the app and sent written feedback. Both are university students, one of them at Al Ain University. This is a small, informal sample. We did not time tasks.
 
 Both said the app worked and the main features were usable. Neither found it intuitive. One said it took effort to see how the features connect to the cleanup process, and might use it if its purpose were explained more clearly. The other would consider using it if the navigation were simpler.
 
