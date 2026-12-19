@@ -90,6 +90,7 @@ Our work is on the gap between the report and the removal: a pin gets a crew nea
 | --- | --- | --- |
 | The report says **how to find the item**: a box drawn on the photo, plus a note about where to stand and what to look for. Both reach the crew with the pin. | Report, step 2, then Cleanup Crew Field Mode | `ReportWizard.tsx`, `AnnotatedImage.tsx` |
 | The crew screen **cannot close the case**. An after photo only moves it to Awaiting Verification. The caretaker compares the pair, then verifies or reopens. | Cleanups, both modes | `OperationsView.tsx` |
+| Every case shows **whose turn it is**: five steps and one next action. Added after user feedback. | Cleanups, both modes | `CaseSteps.tsx` |
 | A model of **what search time costs**. Both sides get the same debris, reports and tides. Only the search time differs. | Simulation → Model assumptions | `model.ts`: each item has a `removed` and a `without` time |
 
 ## What is real and what is simulated
@@ -105,7 +106,8 @@ Our work is on the gap between the report and the removal: a pin gets a crew nea
 | Mangrove outline and hotspots on the map | **Illustrative.** Traced by hand from the satellite view, not surveyed. |
 | 3D lagoon, tide, debris and crew | **Simulated.** |
 | Net-hours result | **Model output from our assumptions, not a field result.** With the defaults, 12 nets over 48 hours stay caught for 60.9 net-hours with a 1-hour search and 94.2 with a 5-hour search. |
-| Field tests | **No documented results.** The Evidence page lists what we plan to measure. |
+| User feedback | **Two people, informal.** What confused them and what we changed is in the [README](README.md#user-testing). They have not retested it. |
+| Timed field tests | **None yet.** The Evidence page lists what we plan to measure. |
 
 ## Known limits
 

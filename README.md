@@ -26,7 +26,17 @@ Manual marking, map pins, crew assignment, photo evidence and caretaker review w
 The map opens on the mangrove lagoon east of Al Mirfa town. Its outline is traced by hand from the satellite view. The three `QW-SAMPLE` cases show one illustrative net at three stages: reported, awaiting verification and verified. Crew names, overlays and prepared annotations are illustrative. Live AI requires a server-side key and validated model output. The lazy-loaded simulation compares net-hours under identical debris arrivals and editable search-time assumptions.
 
 ## User testing
-Documented sample size: **0**. No real test notes, comparison screenshots, participant roles or measured times have been supplied. See **Evidence** for the status of each measure.
+Two people tried the app and sent written feedback. One is a student at Al Ain University. The other did not give a role. This is a small, informal sample. We did not time tasks, and neither person has tried the version with the changes below.
+
+Both could see the point of it. One picked out photo reporting with a map pin, crew assignment and the before and after photos, and would use it. The student would consider using it if the navigation were simpler.
+
+| What confused them | What we changed on 19 December |
+| --- | --- |
+| Navigation was difficult (both) | The menu went from seven items to four, plus **More**. On a phone it now fits on one row. |
+| The interface felt cluttered (student) | On phones, the header and case counts take less space. |
+| The cleanup workflow was not clear enough | Every case shows five steps and a **Next** line saying whose turn it is and what to do. |
+
+Timed field tests: **0**. No caretaker, cleanup crew or Al Mirfa visitor has tested it yet. See **More → Evidence** for what we plan to measure.
 
 ## How this differs from existing tools
 The closest tools already do part of this, so we do not claim photo reporting or pins as new.
@@ -72,6 +82,8 @@ Team CyberSound: Abdulrahman Ahmad Drizi (leader), Clark Kevin Montemayor, Muham
 Commits by `firstTimeUser` are from Abdulrahman Ahmad Drizi's second GitHub account.
 
 ## Changes since Milestone 3
+- After feedback from two users: a shorter menu, a tighter phone layout, and a five-step progress guide with the next action on every case. See [User testing](#user-testing).
+
 Manual marking and caretaker review replace simulated upload verdicts. The prototype adds an independent sync API, resized photo uploads, illustrative labels, a seeded net-hours simulation, an Evidence page and an updated browser journey.
 
 On 19 December we fixed problems found while filming the demo:
