@@ -42,7 +42,22 @@ async function run(){
       }
       await page.getByText('Marked by reporter',{exact:true}).waitFor();
       await page.getByLabel('Report Title').fill(title);
-      await page.getByRole('button',{name:/Confirm & Set Location/}).click();
+      const location=page.getByRole('button',{name:/Confirm & Set Location/});
+      await location.click();
+      // A placed pin must stay put, and stay in view, after going back to edit the note.
+      const map=page.locator('.map-canvas');
+      const spot=page.locator('.wizard-step-body .mono-chip').first();
+      await map.scrollIntoViewIfNeeded();
+      const area=await map.boundingBox();
+      await map.click({position:{x:area.width*.3,y:area.height*.6}});
+      await page.getByText('Manually pinned on map').waitFor();
+      const placed=await spot.innerText();
+      await page.getByRole('button',{name:/Back/}).click();
+      await location.click();
+      assert.equal(await spot.innerText(),placed);
+      const pin=await page.locator('path[fill="#38bdf8"]').boundingBox();
+      const view=await map.boundingBox();
+      assert.ok(pin && pin.x>=view.x && pin.x<=view.x+view.width && pin.y>=view.y && pin.y<=view.y+view.height,'pin in view '+width);
       await click('Submit Pollution Report');
       await page.getByText('Report Submitted',{exact:true}).waitFor();
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'report width '+width);
