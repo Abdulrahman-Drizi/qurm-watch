@@ -1,5 +1,5 @@
 # Two-minute walkthrough
-Open Report and select a prepared sample. Confirm its category and pin, then submit.
+Open Report and select the prepared sample. Confirm its category and pin, then submit.
 Open Cleanups, select the new case, and approve and assign it to an illustrative crew.
 In Cleanup Crew Field Mode, start cleanup and choose the sample follow-up photo.
 Open Caretaker Dashboard, compare both photos and verify or reopen the case.
