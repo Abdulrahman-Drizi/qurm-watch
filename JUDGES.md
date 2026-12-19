@@ -4,7 +4,7 @@ Track 1, Environment. Team CyberSound.
 
 **What it does:** a visitor reports debris caught in the mangroves near Al Mirfa. A cleanup crew finds that exact item. A caretaker compares two photos before the case can close.
 
-[Open the app](https://qurm-watch.onrender.com/) | [API health](https://qurm-watch-api.onrender.com/api/health) | [Demo video, 1:56](docs/qurm-watch-demo.mp4) | [Pitch deck](docs/qurm-watch-pitch-deck.pdf) | [README](README.md)
+[Open the app](https://qurm-watch.onrender.com/) | [API health](https://qurm-watch-api.onrender.com/api/health) | [Demo video, 1:56](https://drive.google.com/file/d/11N3nvuD6VviS4xoxcjaDG1ES8DfHxgYk/view?usp=sharing) ([copy in repo](docs/qurm-watch-demo.mp4)) | [Pitch deck](docs/qurm-watch-pitch-deck.pdf) | [README](README.md)
 
 ## Check it yourself in two minutes
 

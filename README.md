@@ -2,7 +2,7 @@
 
 Visitors photograph debris caught in mangroves near Al Mirfa Lagoon. A caretaker assigns the patch to a crew, then compares before and after photos to decide whether the same item was removed. UAE grey mangroves (*Avicennia marina*) have thin pencil-like breathing roots called pneumatophores. The example photo illustrates a different root form.
 
-[Live site](https://qurm-watch.onrender.com/) | [API health](https://qurm-watch-api.onrender.com/api/health) | [Demo video, 1:56](docs/qurm-watch-demo.mp4) | [Pitch deck](docs/qurm-watch-pitch-deck.pdf) | [Proof file for judges](JUDGES.md)
+[Live site](https://qurm-watch.onrender.com/) | [API health](https://qurm-watch-api.onrender.com/api/health) | [Demo video, 1:56](https://drive.google.com/file/d/11N3nvuD6VviS4xoxcjaDG1ES8DfHxgYk/view?usp=sharing) ([copy in repo](docs/qurm-watch-demo.mp4)) | [Pitch deck](docs/qurm-watch-pitch-deck.pdf) | [Proof file for judges](JUDGES.md)
 
 ## The problem
 Abandoned nets are a known problem here. One cleanup at Al Mirfa port removed about 4,700 kg of waste, including 3,400 kg of abandoned and banned nets, with 155 volunteers ([Gulf News, page dated 1 January 2019](https://gulfnews.com/uae/environment/4700kg-of-marine-litter-removed-in-abu-dhabi-1.61198468)). A map pin brings a crew near the trees. They still have to find one net among the roots, and nobody else can tell whether that same net was removed.
