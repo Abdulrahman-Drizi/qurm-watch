@@ -28,13 +28,14 @@ The map opens on the mangrove lagoon east of Al Mirfa town. Its outline is trace
 ## User testing
 Two people tried the app and sent written feedback. Both are university students, one of them at Al Ain University. This is a small, informal sample. We did not time tasks, and neither person has tried the version with the changes below.
 
-Both could see the point of it. One picked out photo reporting with a map pin, crew assignment and the before and after photos, and would use it. The student would consider using it if the navigation were simpler.
+Both said the app worked and the main features were usable. Neither found it intuitive. One said it took effort to see how the features connect to the cleanup process, and might use it if its purpose were explained more clearly. The other would consider using it if the navigation were simpler.
 
 | What confused them | What we changed on 19 December |
 | --- | --- |
-| Navigation was difficult (both) | The menu went from seven items to four, plus **More**. On a phone it now fits on one row. |
-| The interface felt cluttered (student) | On phones, the header and case counts take less space. |
-| The cleanup workflow was not clear enough | Every case shows five steps and a **Next** line saying whose turn it is and what to do. |
+| It was not intuitive, and navigation was difficult (both) | The menu went from seven items to four, plus **More**. On a phone it now fits on one row. |
+| The interface felt cluttered (one) | On phones, the header and case counts take less space. |
+| It was hard to see how the features connect to the cleanup process | Every case shows five steps and a **Next** line saying whose turn it is and what to do. |
+| The purpose of the app should be explained more clearly | **Not changed yet.** |
 
 Timed field tests: **0**. No caretaker, cleanup crew or Al Mirfa visitor has tested it yet. See **More → Evidence** for what we plan to measure.
 

@@ -379,9 +379,10 @@ export function App() {
         {tab === 'evidence' && <section className="panel-card"><h2>Evidence</h2><p>Two people tried the app and sent feedback. Timed field tests: 0.</p>
           <h3>What users told us</h3><p>Both are university students, one of them at Al Ain University. They have not tried the version with these changes.</p>
           <table><thead><tr><th scope="col">What confused them</th><th scope="col">What we changed</th></tr></thead><tbody>
-            <tr><td>Navigation was difficult</td><td>The menu went from seven items to four, plus More.</td></tr>
+            <tr><td>It was not intuitive, and navigation was difficult</td><td>The menu went from seven items to four, plus More.</td></tr>
             <tr><td>The interface felt cluttered</td><td>The header and case counts take less space on phones.</td></tr>
-            <tr><td>The cleanup workflow was unclear</td><td>Every case shows its step and the next action.</td></tr></tbody></table>
+            <tr><td>It was hard to see how the features connect to the cleanup process</td><td>Every case shows its step and the next action.</td></tr>
+            <tr><td>The purpose should be explained more clearly</td><td>Not changed yet.</td></tr></tbody></table>
           <h3>Planned user test</h3><p>Time how long it takes to identify a target from a plain report and from a marked photo, pin and viewpoint. Alternate the order across matched targets. Record the role, elapsed seconds, unsuccessful attempts and any confusing steps.</p>
           <h3>Software checks</h3><p>The automated journey exercises reporting, assignment, follow-up upload and caretaker review at 1280 and 390 pixels. Model tests compare identical debris arrivals under equal search times.</p>
           <table><caption>Field test record</caption><tbody>{['Median search time with Qurm Watch','Median search time without Qurm Watch','Unsuccessful attempts'].map(row=><tr key={row}><th scope="row">{row}</th><td>Awaiting field notes</td></tr>)}</tbody></table>
